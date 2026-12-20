@@ -233,7 +233,7 @@ Return ONLY a single valid JSON object matching this schema (no prose outside JS
     "min_teeth": 12,
     "max_teeth": 120,
     "min_face_width_mm": 4,
-    "max_face_width_mm": 15,
+    "max_face_width_mm": 12,
     "min_shaft_radius_mm": 3,
     "max_shaft_radius_mm": 12,
     "min_hub_wall_mm": 2,

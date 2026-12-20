@@ -84,7 +84,9 @@
   "material": {
     "name": "AISI-4140-Alloy-Steel",
     "density_g_per_mm3": 0.00785,
-    "allowable_bending_mpa": 250
+    "allowable_bending_mpa": 250,
+    "allowable_contact_mpa": 950,
+    "elastic_coeff_cp": 191
   },
   "constraints": {
     "allowed_modules_mm": [
@@ -97,7 +99,7 @@
     "min_teeth": 12,
     "max_teeth": 120,
     "min_face_width_mm": 4,
-    "max_face_width_mm": 15,
+    "max_face_width_mm": 14,
     "min_shaft_radius_mm": 3,
     "max_shaft_radius_mm": 12,
     "min_hub_wall_mm": 2,

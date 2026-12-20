@@ -4,3 +4,4 @@
 *.out
 coverage.txt
 .DS_Store
+.syubil-cache/

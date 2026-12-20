@@ -1,0 +1,86 @@
+{
+  "id": "gb-t2-022034",
+  "version": "1.0.0",
+  "seed": 22034,
+  "tier": 2,
+  "tier_name": "obstacle-routing",
+  "description": "Tier 2 (Obstacle Routing): Route a multi-gear drive train around structural keep-out obstacles blocking the direct line-of-sight between input and output shafts.",
+  "chassis": {
+    "width_mm": 310,
+    "height_mm": 210,
+    "num_layers": 2,
+    "layer_thickness_mm": 12,
+    "wall_clearance_mm": 5
+  },
+  "obstacles": [
+    {
+      "id": "obs_spar_1",
+      "x_mm": 90.71,
+      "y_mm": 96.53,
+      "width_mm": 36,
+      "height_mm": 36
+    },
+    {
+      "id": "obs_housing_2",
+      "x_mm": 268.3,
+      "y_mm": 53.21,
+      "width_mm": 32.6,
+      "height_mm": 41.52
+    }
+  ],
+  "input": {
+    "shaft_id": "input",
+    "x_mm": 45.724,
+    "y_mm": 107.252,
+    "shaft_radius_mm": 5,
+    "port_layer": 0,
+    "rpm": 2400,
+    "direction": "CW",
+    "max_torque_nm": 7.973
+  },
+  "outputs": [
+    {
+      "shaft_id": "output_a",
+      "x_mm": 170.827,
+      "y_mm": 101.836,
+      "shaft_radius_mm": 5,
+      "port_layer": 0,
+      "target_rpm": 1655.172,
+      "direction": "CCW",
+      "rpm_tolerance_pct": 1,
+      "required_torque_nm": 8.06
+    }
+  ],
+  "material": {
+    "name": "AISI-4140-Alloy-Steel",
+    "density_g_per_mm3": 0.00785,
+    "allowable_bending_mpa": 250
+  },
+  "constraints": {
+    "allowed_modules_mm": [
+      1,
+      1.5,
+      2,
+      2.5,
+      3
+    ],
+    "min_teeth": 12,
+    "max_teeth": 120,
+    "min_face_width_mm": 4,
+    "max_face_width_mm": 15,
+    "min_shaft_radius_mm": 3,
+    "max_shaft_radius_mm": 12,
+    "min_hub_wall_mm": 2,
+    "mesh_tolerance_mm": 0.05,
+    "min_clearance_mm": 1,
+    "mesh_efficiency": 0.98,
+    "min_safety_factor": 1.5
+  },
+  "reference_baseline": {
+    "total_mass_grams": 724.31,
+    "gear_count": 4,
+    "shaft_count": 4,
+    "min_safety_factor": 2.69,
+    "input_torque_nm": 5.906
+  }
+}

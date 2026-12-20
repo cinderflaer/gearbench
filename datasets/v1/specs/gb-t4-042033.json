@@ -1,0 +1,97 @@
+{
+  "id": "gb-t4-042033",
+  "version": "1.0.0",
+  "seed": 42033,
+  "tier": 4,
+  "tier_name": "branched-multi-output",
+  "description": "Tier 4 (Branched Multi-Output): Design a power-splitting 2.5D gearbox driving two independent output shafts at distinct RPMs, spin directions, and torque loads without kinematic locks or obstacle collisions.",
+  "chassis": {
+    "width_mm": 360,
+    "height_mm": 260,
+    "num_layers": 3,
+    "layer_thickness_mm": 14,
+    "wall_clearance_mm": 5
+  },
+  "obstacles": [
+    {
+      "id": "obs_core_1",
+      "x_mm": 263.05,
+      "y_mm": 134.42,
+      "width_mm": 22.27,
+      "height_mm": 43.9
+    },
+    {
+      "id": "obs_core_2",
+      "x_mm": 27.88,
+      "y_mm": 205.28,
+      "width_mm": 47.78,
+      "height_mm": 39.4
+    }
+  ],
+  "input": {
+    "shaft_id": "input",
+    "x_mm": 55.043,
+    "y_mm": 133.95,
+    "shaft_radius_mm": 5,
+    "port_layer": 0,
+    "rpm": 2400,
+    "direction": "CCW",
+    "max_torque_nm": 9.396
+  },
+  "outputs": [
+    {
+      "shaft_id": "output_a",
+      "x_mm": 224.522,
+      "y_mm": 142.965,
+      "shaft_radius_mm": 5.5,
+      "port_layer": 1,
+      "target_rpm": 633.103,
+      "direction": "CW",
+      "rpm_tolerance_pct": 1,
+      "required_torque_nm": 11.73
+    },
+    {
+      "shaft_id": "output_b",
+      "x_mm": 186.105,
+      "y_mm": 108.299,
+      "shaft_radius_mm": 6,
+      "port_layer": 2,
+      "target_rpm": 477.209,
+      "direction": "CCW",
+      "rpm_tolerance_pct": 1,
+      "required_torque_nm": 19.03
+    }
+  ],
+  "material": {
+    "name": "AISI-4140-Alloy-Steel",
+    "density_g_per_mm3": 0.00785,
+    "allowable_bending_mpa": 250
+  },
+  "constraints": {
+    "allowed_modules_mm": [
+      1,
+      1.5,
+      2,
+      2.5,
+      3
+    ],
+    "min_teeth": 12,
+    "max_teeth": 120,
+    "min_face_width_mm": 4,
+    "max_face_width_mm": 15,
+    "min_shaft_radius_mm": 3,
+    "max_shaft_radius_mm": 12,
+    "min_hub_wall_mm": 2,
+    "mesh_tolerance_mm": 0.05,
+    "min_clearance_mm": 1,
+    "mesh_efficiency": 0.98,
+    "min_safety_factor": 1.5
+  },
+  "reference_baseline": {
+    "total_mass_grams": 2361.59,
+    "gear_count": 7,
+    "shaft_count": 5,
+    "min_safety_factor": 2.43,
+    "input_torque_nm": 7.228
+  }
+}

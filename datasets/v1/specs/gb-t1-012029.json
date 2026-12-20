@@ -1,0 +1,71 @@
+{
+  "id": "gb-t1-012029",
+  "version": "1.0.0",
+  "seed": 12029,
+  "tier": 1,
+  "tier_name": "single-stage",
+  "description": "Tier 1 (Single-Stage): Design a collision-free spur gear train matching exact pitch center distance, target output RPM, rotation direction, and tooth bending safety factor.",
+  "chassis": {
+    "width_mm": 240,
+    "height_mm": 150,
+    "num_layers": 2,
+    "layer_thickness_mm": 12,
+    "wall_clearance_mm": 5
+  },
+  "obstacles": null,
+  "input": {
+    "shaft_id": "input",
+    "x_mm": 57.891,
+    "y_mm": 85.774,
+    "shaft_radius_mm": 5,
+    "port_layer": 0,
+    "rpm": 900,
+    "direction": "CW",
+    "max_torque_nm": 1.91
+  },
+  "outputs": [
+    {
+      "shaft_id": "output_a",
+      "x_mm": 107.989,
+      "y_mm": 56.548,
+      "shaft_radius_mm": 5,
+      "port_layer": 0,
+      "target_rpm": 342.857,
+      "direction": "CCW",
+      "rpm_tolerance_pct": 1,
+      "required_torque_nm": 3.64
+    }
+  ],
+  "material": {
+    "name": "AISI-4140-Alloy-Steel",
+    "density_g_per_mm3": 0.00785,
+    "allowable_bending_mpa": 250
+  },
+  "constraints": {
+    "allowed_modules_mm": [
+      1,
+      1.5,
+      2,
+      2.5,
+      3
+    ],
+    "min_teeth": 12,
+    "max_teeth": 120,
+    "min_face_width_mm": 4,
+    "max_face_width_mm": 15,
+    "min_shaft_radius_mm": 3,
+    "max_shaft_radius_mm": 12,
+    "min_hub_wall_mm": 2,
+    "mesh_tolerance_mm": 0.05,
+    "min_clearance_mm": 1,
+    "mesh_efficiency": 0.98,
+    "min_safety_factor": 1.5
+  },
+  "reference_baseline": {
+    "total_mass_grams": 403.46,
+    "gear_count": 2,
+    "shaft_count": 2,
+    "min_safety_factor": 10.73,
+    "input_torque_nm": 1.415
+  }
+}

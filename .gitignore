@@ -5,3 +5,10 @@
 coverage.txt
 .DS_Store
 .syubil-cache/
+.env
+.env.*
+kaggle/.venv/
+kaggle/__pycache__/
+kaggle/.env
+kaggle/.env.*
+__pycache__/

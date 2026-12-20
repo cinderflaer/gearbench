@@ -1,0 +1,191 @@
+{
+  "id": "gb-t7-072028",
+  "version": "1.0.0",
+  "seed": 72028,
+  "tier": 7,
+  "tier_name": "force-balanced-compound",
+  "description": "Tier 7 (Force-Balanced Compound): 4-layer 3-output power-splitting gearbox with dense obstacles, 0.05% RPM precision, Hertzian contact stress limit, 2D vector radial bearing load limit, and tight mass/gear budgets.",
+  "chassis": {
+    "width_mm": 420,
+    "height_mm": 300,
+    "num_layers": 4,
+    "layer_thickness_mm": 14,
+    "wall_clearance_mm": 5
+  },
+  "obstacles": [
+    {
+      "id": "obs_corridor_1",
+      "x_mm": 162.23,
+      "y_mm": 85.7,
+      "width_mm": 34,
+      "height_mm": 34,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "obs_corridor_2",
+      "x_mm": 63.67,
+      "y_mm": 105.89,
+      "width_mm": 28,
+      "height_mm": 18,
+      "layers": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "obs_pocket_3",
+      "x_mm": 73.84,
+      "y_mm": 57.7,
+      "width_mm": 36,
+      "height_mm": 26,
+      "layers": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "obs_pocket_4",
+      "x_mm": 46.98,
+      "y_mm": 13.51,
+      "width_mm": 26,
+      "height_mm": 36,
+      "layers": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "obs_pocket_5",
+      "x_mm": 7.2,
+      "y_mm": 218.64,
+      "width_mm": 36,
+      "height_mm": 26
+    },
+    {
+      "id": "obs_pocket_6",
+      "x_mm": 105.81,
+      "y_mm": 223.69,
+      "width_mm": 16,
+      "height_mm": 22
+    },
+    {
+      "id": "obs_pocket_7",
+      "x_mm": 386.99,
+      "y_mm": 127.64,
+      "width_mm": 26,
+      "height_mm": 36,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "obs_pocket_8",
+      "x_mm": 177.44,
+      "y_mm": 20.62,
+      "width_mm": 24,
+      "height_mm": 24,
+      "layers": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "obs_pocket_9",
+      "x_mm": 274.54,
+      "y_mm": 245.56,
+      "width_mm": 16,
+      "height_mm": 16,
+      "layers": [
+        1,
+        2
+      ]
+    }
+  ],
+  "input": {
+    "shaft_id": "input",
+    "x_mm": 60.864,
+    "y_mm": 147.849,
+    "shaft_radius_mm": 5,
+    "port_layer": 0,
+    "rpm": 1200,
+    "direction": "CW",
+    "max_torque_nm": 20.435
+  },
+  "outputs": [
+    {
+      "shaft_id": "output_a",
+      "x_mm": 195.19,
+      "y_mm": 163.306,
+      "shaft_radius_mm": 6,
+      "port_layer": 1,
+      "target_rpm": 490.909,
+      "direction": "CCW",
+      "rpm_tolerance_pct": 0.05,
+      "required_torque_nm": 12.13
+    },
+    {
+      "shaft_id": "output_b",
+      "x_mm": 212.612,
+      "y_mm": 89.971,
+      "shaft_radius_mm": 6,
+      "port_layer": 2,
+      "target_rpm": 480,
+      "direction": "CCW",
+      "rpm_tolerance_pct": 0.05,
+      "required_torque_nm": 16.93
+    },
+    {
+      "shaft_id": "output_c",
+      "x_mm": 158.138,
+      "y_mm": 132.784,
+      "shaft_radius_mm": 5.5,
+      "port_layer": 3,
+      "target_rpm": 627.273,
+      "direction": "CW",
+      "rpm_tolerance_pct": 0.05,
+      "required_torque_nm": 7.13
+    }
+  ],
+  "material": {
+    "name": "AISI-4140-Alloy-Steel",
+    "density_g_per_mm3": 0.00785,
+    "allowable_bending_mpa": 250,
+    "allowable_contact_mpa": 950,
+    "elastic_coeff_cp": 191
+  },
+  "constraints": {
+    "allowed_modules_mm": [
+      1,
+      1.5,
+      2,
+      2.5,
+      3
+    ],
+    "min_teeth": 12,
+    "max_teeth": 120,
+    "min_face_width_mm": 4,
+    "max_face_width_mm": 15,
+    "min_shaft_radius_mm": 3,
+    "max_shaft_radius_mm": 12,
+    "min_hub_wall_mm": 2,
+    "mesh_tolerance_mm": 0.02,
+    "min_clearance_mm": 1,
+    "mesh_efficiency": 0.98,
+    "min_safety_factor": 1.5,
+    "min_contact_safety_factor": 1.3,
+    "max_bearing_load_n": 2534.85,
+    "max_mass_grams": 2409.13,
+    "max_gears": 12
+  },
+  "reference_baseline": {
+    "total_mass_grams": 2151.01,
+    "gear_count": 10,
+    "shaft_count": 7,
+    "min_safety_factor": 1.61,
+    "input_torque_nm": 16.348
+  }
+}

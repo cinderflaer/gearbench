@@ -1,0 +1,41 @@
+{
+  "benchmark": "GearBench",
+  "version": "1.0.0",
+  "format": "harbor-1.0",
+  "base_seed": 2026,
+  "per_tier": 1,
+  "mode": "single-shot",
+  "docker_image": "debian:bookworm-slim",
+  "include_oracle": true,
+  "total_tasks": 3,
+  "out_dir": "harbor_tasks_hard",
+  "tasks": [
+    {
+      "id": "gb-t6-062026",
+      "tier": 6,
+      "tier_name": "labyrinth-corridor",
+      "difficulty": "hard",
+      "seed": 62026,
+      "path": "gb-t6-062026",
+      "has_oracle": true
+    },
+    {
+      "id": "gb-t7-072026",
+      "tier": 7,
+      "tier_name": "force-balanced-compound",
+      "difficulty": "hard",
+      "seed": 72026,
+      "path": "gb-t7-072026",
+      "has_oracle": true
+    },
+    {
+      "id": "gb-t8-082026",
+      "tier": 8,
+      "tier_name": "frontier-industrial-4out",
+      "difficulty": "hard",
+      "seed": 82026,
+      "path": "gb-t8-082026",
+      "has_oracle": true
+    }
+  ]
+}

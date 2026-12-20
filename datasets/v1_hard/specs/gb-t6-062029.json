@@ -1,0 +1,185 @@
+{
+  "id": "gb-t6-062029",
+  "version": "1.0.0",
+  "seed": 62029,
+  "tier": 6,
+  "tier_name": "labyrinth-corridor",
+  "description": "Tier 6 (Labyrinth Corridor): Route a 5-stage 2.5D serpentine gear train across 3 layers through a densely packed obstacle maze with 0.02 mm mesh tolerance, 0.1% RPM precision, Hertzian contact stress limit, and tight mass/gear budgets.",
+  "chassis": {
+    "width_mm": 380,
+    "height_mm": 260,
+    "num_layers": 3,
+    "layer_thickness_mm": 12,
+    "wall_clearance_mm": 5
+  },
+  "obstacles": [
+    {
+      "id": "obs_corridor_1",
+      "x_mm": 127.01,
+      "y_mm": 35.58,
+      "width_mm": 16,
+      "height_mm": 16
+    },
+    {
+      "id": "obs_pocket_2",
+      "x_mm": 83.57,
+      "y_mm": 21.81,
+      "width_mm": 22,
+      "height_mm": 16,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "obs_pocket_3",
+      "x_mm": 332.24,
+      "y_mm": 120.54,
+      "width_mm": 24,
+      "height_mm": 24,
+      "layers": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "obs_pocket_4",
+      "x_mm": 242.21,
+      "y_mm": 166.8,
+      "width_mm": 36,
+      "height_mm": 26
+    },
+    {
+      "id": "obs_pocket_5",
+      "x_mm": 283.54,
+      "y_mm": 83.99,
+      "width_mm": 26,
+      "height_mm": 36
+    },
+    {
+      "id": "obs_pocket_6",
+      "x_mm": 230.86,
+      "y_mm": 224.7,
+      "width_mm": 16,
+      "height_mm": 16,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "obs_pocket_7",
+      "x_mm": 190.59,
+      "y_mm": 147.6,
+      "width_mm": 36,
+      "height_mm": 26,
+      "layers": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "obs_pocket_8",
+      "x_mm": 41.08,
+      "y_mm": 136.86,
+      "width_mm": 16,
+      "height_mm": 22
+    },
+    {
+      "id": "obs_pocket_9",
+      "x_mm": 341.18,
+      "y_mm": 172.87,
+      "width_mm": 26,
+      "height_mm": 36
+    },
+    {
+      "id": "obs_pocket_10",
+      "x_mm": 296.14,
+      "y_mm": 41.23,
+      "width_mm": 18,
+      "height_mm": 28,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "obs_pocket_11",
+      "x_mm": 246,
+      "y_mm": 90.6,
+      "width_mm": 22,
+      "height_mm": 16,
+      "layers": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "obs_pocket_12",
+      "x_mm": 63.63,
+      "y_mm": 217.19,
+      "width_mm": 24,
+      "height_mm": 24
+    }
+  ],
+  "input": {
+    "shaft_id": "input",
+    "x_mm": 50.59,
+    "y_mm": 93.272,
+    "shaft_radius_mm": 5,
+    "port_layer": 0,
+    "rpm": 900,
+    "direction": "CW",
+    "max_torque_nm": 6.464
+  },
+  "outputs": [
+    {
+      "shaft_id": "output_a",
+      "x_mm": 232.57,
+      "y_mm": 52.429,
+      "shaft_radius_mm": 6,
+      "port_layer": 2,
+      "target_rpm": 297.082,
+      "direction": "CCW",
+      "rpm_tolerance_pct": 0.1,
+      "required_torque_nm": 14.16
+    }
+  ],
+  "material": {
+    "name": "AISI-4140-Alloy-Steel",
+    "density_g_per_mm3": 0.00785,
+    "allowable_bending_mpa": 250,
+    "allowable_contact_mpa": 950,
+    "elastic_coeff_cp": 191
+  },
+  "constraints": {
+    "allowed_modules_mm": [
+      1,
+      1.5,
+      2,
+      2.5,
+      3
+    ],
+    "min_teeth": 12,
+    "max_teeth": 120,
+    "min_face_width_mm": 4,
+    "max_face_width_mm": 15,
+    "min_shaft_radius_mm": 3,
+    "max_shaft_radius_mm": 12,
+    "min_hub_wall_mm": 2,
+    "mesh_tolerance_mm": 0.02,
+    "min_clearance_mm": 1,
+    "mesh_efficiency": 0.98,
+    "min_safety_factor": 1.5,
+    "min_contact_safety_factor": 1.25,
+    "max_mass_grams": 1452.07,
+    "max_gears": 10
+  },
+  "reference_baseline": {
+    "total_mass_grams": 1262.67,
+    "gear_count": 8,
+    "shaft_count": 6,
+    "min_safety_factor": 2.17,
+    "input_torque_nm": 5.171
+  }
+}

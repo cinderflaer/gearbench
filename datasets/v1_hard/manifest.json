@@ -1,0 +1,174 @@
+{
+  "benchmark": "GearBench",
+  "version": "1.0.0",
+  "base_seed": 2026,
+  "per_tier": 5,
+  "total_tasks": 15,
+  "tasks": [
+    {
+      "id": "gb-t6-062026",
+      "tier": 6,
+      "tier_name": "labyrinth-corridor",
+      "seed": 62026,
+      "outputs": 1,
+      "obstacles": 14,
+      "ref_mass_grams": 1324.38,
+      "ref_gear_count": 8,
+      "spec_path": "specs/gb-t6-062026.json"
+    },
+    {
+      "id": "gb-t6-062027",
+      "tier": 6,
+      "tier_name": "labyrinth-corridor",
+      "seed": 62027,
+      "outputs": 1,
+      "obstacles": 14,
+      "ref_mass_grams": 1320.75,
+      "ref_gear_count": 8,
+      "spec_path": "specs/gb-t6-062027.json"
+    },
+    {
+      "id": "gb-t6-062028",
+      "tier": 6,
+      "tier_name": "labyrinth-corridor",
+      "seed": 62028,
+      "outputs": 1,
+      "obstacles": 12,
+      "ref_mass_grams": 1215.2,
+      "ref_gear_count": 8,
+      "spec_path": "specs/gb-t6-062028.json"
+    },
+    {
+      "id": "gb-t6-062029",
+      "tier": 6,
+      "tier_name": "labyrinth-corridor",
+      "seed": 62029,
+      "outputs": 1,
+      "obstacles": 12,
+      "ref_mass_grams": 1262.67,
+      "ref_gear_count": 8,
+      "spec_path": "specs/gb-t6-062029.json"
+    },
+    {
+      "id": "gb-t6-062030",
+      "tier": 6,
+      "tier_name": "labyrinth-corridor",
+      "seed": 62030,
+      "outputs": 1,
+      "obstacles": 11,
+      "ref_mass_grams": 1302.07,
+      "ref_gear_count": 8,
+      "spec_path": "specs/gb-t6-062030.json"
+    },
+    {
+      "id": "gb-t7-072026",
+      "tier": 7,
+      "tier_name": "force-balanced-compound",
+      "seed": 72026,
+      "outputs": 3,
+      "obstacles": 8,
+      "ref_mass_grams": 2174,
+      "ref_gear_count": 10,
+      "spec_path": "specs/gb-t7-072026.json"
+    },
+    {
+      "id": "gb-t7-072027",
+      "tier": 7,
+      "tier_name": "force-balanced-compound",
+      "seed": 72027,
+      "outputs": 3,
+      "obstacles": 12,
+      "ref_mass_grams": 2227.88,
+      "ref_gear_count": 10,
+      "spec_path": "specs/gb-t7-072027.json"
+    },
+    {
+      "id": "gb-t7-072028",
+      "tier": 7,
+      "tier_name": "force-balanced-compound",
+      "seed": 72028,
+      "outputs": 3,
+      "obstacles": 9,
+      "ref_mass_grams": 2151.01,
+      "ref_gear_count": 10,
+      "spec_path": "specs/gb-t7-072028.json"
+    },
+    {
+      "id": "gb-t7-072029",
+      "tier": 7,
+      "tier_name": "force-balanced-compound",
+      "seed": 72029,
+      "outputs": 3,
+      "obstacles": 12,
+      "ref_mass_grams": 2523.94,
+      "ref_gear_count": 10,
+      "spec_path": "specs/gb-t7-072029.json"
+    },
+    {
+      "id": "gb-t7-072030",
+      "tier": 7,
+      "tier_name": "force-balanced-compound",
+      "seed": 72030,
+      "outputs": 3,
+      "obstacles": 12,
+      "ref_mass_grams": 2396.49,
+      "ref_gear_count": 10,
+      "spec_path": "specs/gb-t7-072030.json"
+    },
+    {
+      "id": "gb-t8-082026",
+      "tier": 8,
+      "tier_name": "frontier-industrial-4out",
+      "seed": 82026,
+      "outputs": 4,
+      "obstacles": 12,
+      "ref_mass_grams": 3145.74,
+      "ref_gear_count": 12,
+      "spec_path": "specs/gb-t8-082026.json"
+    },
+    {
+      "id": "gb-t8-082027",
+      "tier": 8,
+      "tier_name": "frontier-industrial-4out",
+      "seed": 82027,
+      "outputs": 4,
+      "obstacles": 14,
+      "ref_mass_grams": 3056.75,
+      "ref_gear_count": 12,
+      "spec_path": "specs/gb-t8-082027.json"
+    },
+    {
+      "id": "gb-t8-082028",
+      "tier": 8,
+      "tier_name": "frontier-industrial-4out",
+      "seed": 82028,
+      "outputs": 4,
+      "obstacles": 14,
+      "ref_mass_grams": 3161.86,
+      "ref_gear_count": 12,
+      "spec_path": "specs/gb-t8-082028.json"
+    },
+    {
+      "id": "gb-t8-082029",
+      "tier": 8,
+      "tier_name": "frontier-industrial-4out",
+      "seed": 82029,
+      "outputs": 4,
+      "obstacles": 14,
+      "ref_mass_grams": 3079.5,
+      "ref_gear_count": 12,
+      "spec_path": "specs/gb-t8-082029.json"
+    },
+    {
+      "id": "gb-t8-082030",
+      "tier": 8,
+      "tier_name": "frontier-industrial-4out",
+      "seed": 82030,
+      "outputs": 4,
+      "obstacles": 13,
+      "ref_mass_grams": 3015.91,
+      "ref_gear_count": 12,
+      "spec_path": "specs/gb-t8-082030.json"
+    }
+  ]
+}

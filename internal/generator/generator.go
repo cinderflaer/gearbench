@@ -14,8 +14,8 @@ const BenchmarkVersion = "1.0.0"
 // Generate deterministically synthesizes a guaranteed-solvable GearBench task and
 // its verified reference design for the given difficulty tier and seed.
 func Generate(tier schema.Tier, seed int64) (schema.TaskBundle, error) {
-	if tier < schema.TierSingleStage || tier > schema.TierTightIndustrial {
-		return schema.TaskBundle{}, fmt.Errorf("invalid tier %d (must be 1..5)", tier)
+	if tier < schema.TierSingleStage || tier > schema.TierFrontierIndustrial {
+		return schema.TaskBundle{}, fmt.Errorf("invalid tier %d (must be 1..8)", tier)
 	}
 
 	const maxAttempts = 250
@@ -42,13 +42,31 @@ func Generate(tier schema.Tier, seed int64) (schema.TaskBundle, error) {
 			InputTorqueNM:   round3(res.RequiredInputTorque),
 		}
 
-		// Apply tight Tier 5 budgets relative to verified reference.
-		if tier == schema.TierTightIndustrial {
+		// Apply tight Tier 5..8 budgets relative to verified reference.
+		switch tier {
+		case schema.TierTightIndustrial:
 			bundle.Spec.Constraints.MaxMassGrams = round2(res.TotalMassGrams * 1.60)
 			bundle.Spec.Constraints.MaxGears = len(bundle.ReferenceDesign.Gears) + 4
+		case schema.TierLabyrinthCorridor:
+			bundle.Spec.Constraints.MaxMassGrams = round2(res.TotalMassGrams * 1.15)
+			bundle.Spec.Constraints.MaxGears = len(bundle.ReferenceDesign.Gears) + 2
+		case schema.TierForceBalanced:
+			bundle.Spec.Constraints.MaxMassGrams = round2(res.TotalMassGrams * 1.12)
+			bundle.Spec.Constraints.MaxGears = len(bundle.ReferenceDesign.Gears) + 2
+			if res.MaxBearingLoadN > 0 {
+				bundle.Spec.Constraints.MaxBearingLoadN = round2(res.MaxBearingLoadN * 1.20)
+			}
+		case schema.TierFrontierIndustrial:
+			bundle.Spec.Constraints.MaxMassGrams = round2(res.TotalMassGrams * 1.08)
+			bundle.Spec.Constraints.MaxGears = len(bundle.ReferenceDesign.Gears) + 2
+			if res.MaxBearingLoadN > 0 {
+				bundle.Spec.Constraints.MaxBearingLoadN = round2(res.MaxBearingLoadN * 1.15)
+			}
+		}
+		if tier >= schema.TierTightIndustrial {
 			// Re-verify with budgets active.
 			recheck := physics.Evaluate(bundle.Spec, bundle.ReferenceDesign)
-			if !recheck.Feasible {
+			if !recheck.Feasible || recheck.ErrorCount > 0 || recheck.WarningCount > 0 {
 				continue
 			}
 		}
@@ -496,6 +514,12 @@ func tryGenerate(rng *rand.Rand, tier schema.Tier, seed int64) (schema.TaskBundl
 		return buildTier4(rng, spec, inRPM, inDir)
 	case schema.TierTightIndustrial:
 		return buildTier5(rng, spec, inRPM, inDir)
+	case schema.TierLabyrinthCorridor:
+		return buildTier6(rng, spec, inRPM, inDir)
+	case schema.TierForceBalanced:
+		return buildTier7(rng, spec, inRPM, inDir)
+	case schema.TierFrontierIndustrial:
+		return buildTier8(rng, spec, inRPM, inDir)
 	default:
 		return schema.TaskBundle{}, false
 	}

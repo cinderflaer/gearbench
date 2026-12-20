@@ -248,6 +248,116 @@ func TestEvaluateLewisStressFailure(t *testing.T) {
 	}
 }
 
+func TestEvaluateHertzianContactStressFailure(t *testing.T) {
+	spec := baseSpec()
+	spec.Input.MaxTorque = 50.0
+	spec.Outputs[0].RequiredTorque = 16.0
+	spec.Constraints.MinContactSafetyFactor = 4.0
+
+	design := schema.Design{
+		Shafts: []schema.Shaft{
+			{ID: "in", X: 40, Y: 60, Radius: 5},
+			{ID: "out", X: 100, Y: 60, Radius: 5},
+		},
+		Gears: []schema.Gear{
+			{ID: "g_in", ShaftID: "in", Layer: 0, Module: 2.0, Teeth: 20, FaceWidth: 10.0},
+			{ID: "g_out", ShaftID: "out", Layer: 0, Module: 2.0, Teeth: 40, FaceWidth: 10.0},
+		},
+	}
+
+	res := physics.Evaluate(spec, design)
+	if len(res.Meshes) != 1 || res.Meshes[0].ContactStressMPa <= 0 || res.Meshes[0].ContactSafetyFactor <= 0 {
+		t.Fatalf("expected positive contact stress & SF, got meshes=%+v", res.Meshes)
+	}
+	if res.Feasible {
+		t.Fatalf("expected CONTACT_STRESS_FAILURE with MinContactSafetyFactor=3.0, got contact_sf=%.3f", res.MinContactSafetyFactor)
+	}
+	if !hasDiagCode(res, "CONTACT_STRESS_FAILURE") {
+		t.Fatalf("expected CONTACT_STRESS_FAILURE, got %+v", res.Diagnostics)
+	}
+
+	// Verify exact textbook Hertzian contact equation:
+	// sigma_H = Cp * sqrt((Kv * Ft / (bEff * dpMin)) * ((u + 1) / u))
+	m := res.Meshes[0]
+	wantSigmaH := 191.0 * math.Sqrt((m.DynamicFactor*m.TangentialN/(10.0*40.0))*((2.0+1.0)/2.0))
+	if math.Abs(m.ContactStressMPa-wantSigmaH) > 1e-3 {
+		t.Errorf("ContactStressMPa = %.4f, want %.4f", m.ContactStressMPa, wantSigmaH)
+	}
+
+	// Disabling opt-in constraint (0) keeps design feasible when Lewis bending passes.
+	spec.Constraints.MinContactSafetyFactor = 0
+	resOff := physics.Evaluate(spec, design)
+	if !resOff.Feasible || hasDiagCode(resOff, "CONTACT_STRESS_FAILURE") {
+		t.Fatalf("expected feasible design when contact constraint is inactive, got %+v", resOff.Diagnostics)
+	}
+}
+
+func TestEvaluateBearingLoadAndVectorCancellation(t *testing.T) {
+	// Symmetric 2-output splitter: input shaft at (120, 60) drives out_r at (180, 60) and out_l at (60, 60)
+	// with identical gears and identical output torque => 2D forces on "in" cancel to 0 N!
+	spec := baseSpec()
+	spec.Chassis.Width = 260
+	spec.Input.X = 120
+	spec.Input.Y = 60
+	spec.Input.MaxTorque = 20.0
+	spec.Outputs = []schema.OutputPortSpec{
+		{
+			ShaftID: "out_r", X: 180, Y: 60, Radius: 5, PortLayer: 0,
+			TargetRPM: 600, Direction: schema.DirCCW, RPMTolerancePct: 1.0, RequiredTorque: 4.0,
+		},
+		{
+			ShaftID: "out_l", X: 60, Y: 60, Radius: 5, PortLayer: 0,
+			TargetRPM: 600, Direction: schema.DirCCW, RPMTolerancePct: 1.0, RequiredTorque: 4.0,
+		},
+	}
+
+	design := schema.Design{
+		Shafts: []schema.Shaft{
+			{ID: "in", X: 120, Y: 60, Radius: 5},
+			{ID: "out_r", X: 180, Y: 60, Radius: 5},
+			{ID: "out_l", X: 60, Y: 60, Radius: 5},
+		},
+		Gears: []schema.Gear{
+			{ID: "g_in", ShaftID: "in", Layer: 0, Module: 2.0, Teeth: 20, FaceWidth: 10},
+			{ID: "g_r", ShaftID: "out_r", Layer: 0, Module: 2.0, Teeth: 40, FaceWidth: 10},
+			{ID: "g_l", ShaftID: "out_l", Layer: 0, Module: 2.0, Teeth: 40, FaceWidth: 10},
+		},
+	}
+
+	res := physics.Evaluate(spec, design)
+	if !res.Feasible {
+		t.Fatalf("expected feasible symmetric splitter, got %+v", res.Diagnostics)
+	}
+
+	var inBear, outRBear, outLBear float64
+	for _, sr := range res.Shafts {
+		switch sr.ID {
+		case "in":
+			inBear = sr.BearingLoadN
+		case "out_r":
+			outRBear = sr.BearingLoadN
+		case "out_l":
+			outLBear = sr.BearingLoadN
+		}
+	}
+	if inBear > 1e-6 {
+		t.Errorf("expected exact 2D vector cancellation on input shaft, got BearingLoadN = %.6f N", inBear)
+	}
+	if outRBear <= 50.0 || math.Abs(outRBear-outLBear) > 1e-6 {
+		t.Errorf("expected equal positive bearing loads on out_r/out_l, got %.4f and %.4f", outRBear, outLBear)
+	}
+
+	// Enforce a tight bearing load limit below outRBear -> must emit BEARING_LOAD_EXCEEDED.
+	spec.Constraints.MaxBearingLoadN = outRBear * 0.5
+	resFail := physics.Evaluate(spec, design)
+	if resFail.Feasible {
+		t.Fatalf("expected BEARING_LOAD_EXCEEDED when limit=%.2f < load=%.2f", spec.Constraints.MaxBearingLoadN, outRBear)
+	}
+	if !hasDiagCode(resFail, "BEARING_LOAD_EXCEEDED") {
+		t.Fatalf("expected BEARING_LOAD_EXCEEDED, got %+v", resFail.Diagnostics)
+	}
+}
+
 func TestEvaluateObstacleAndNaNRejection(t *testing.T) {
 	spec := baseSpec()
 	spec.Obstacles = []schema.Obstacle{

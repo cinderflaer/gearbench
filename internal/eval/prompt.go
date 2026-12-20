@@ -18,6 +18,7 @@ CRITICAL PHYSICAL RULES (verified deterministically from coordinates — no self
    - Tip radius:   r_a = m * (z + 2) / 2
    - Root radius:  r_f = m * (z - 2.5) / 2
    - Hub wall:     r_f >= shaft_radius + min_hub_wall
+   - Face width:   min_face_width_mm <= face_width_mm <= min(max_face_width_mm, layer_thickness_mm)
 2. Purely Geometric Meshing & Clearances (same axial layer):
    - Two gears on the SAME layer mesh IFF they have IDENTICAL module m AND center distance d satisfies |d - m*(z1+z2)/2| <= mesh_tolerance_mm.
    - Any non-meshing pair on the same layer MUST have d >= r_a1 + r_a2 + min_clearance_mm.
@@ -34,6 +35,10 @@ CRITICAL PHYSICAL RULES (verified deterministically from coordinates — no self
    - AGMA velocity factor K_v = (6.1 + v) / 6.1.
    - Lewis bending stress sigma = K_v * F_t / (min(b1,b2) * m * Y(z)) [MPa].
    - Safety factor SF = allowable_bending_mpa / sigma >= min_safety_factor.
+   - Hertzian contact/pitting stress (enforced when min_contact_safety_factor > 0):
+     sigma_H = C_p * sqrt((K_v * F_t / (b_eff * d_p_min)) * ((u + 1) / u)) [MPa], where d_p_min = 2*min(r_p1, r_p2), u = max(z1, z2)/min(z1, z2), and contact_sf = allowable_contact_mpa / sigma_H >= min_contact_safety_factor.
+   - 2D vector bearing radial load (enforced when max_bearing_load_n > 0):
+     Each loaded mesh applies separating radial force F_r = F_t * tan(20 deg) along the center line and tangential force F_t perpendicular to it (action on driven shaft, equal-and-opposite reaction on driver); resultant F_bearing = hypot(sum(Fx), sum(Fy)) <= max_bearing_load_n on every shaft.
 
 OUTPUT FORMAT:
 Return ONLY a single valid JSON object matching this schema (no prose outside JSON or code block):

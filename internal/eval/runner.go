@@ -297,7 +297,7 @@ func Aggregate(model string, maxTurns int, tasks []TaskEvalSummary) SuiteReport 
 		rep.MeanTurns = float64(sumTurns) / n
 	}
 
-	for tier := schema.TierSingleStage; tier <= schema.TierTightIndustrial; tier++ {
+	for tier := schema.TierSingleStage; tier <= schema.TierFrontierIndustrial; tier++ {
 		ta, ok := tierStats[tier]
 		if !ok || ta.Count <= 0 {
 			continue

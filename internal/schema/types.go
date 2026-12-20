@@ -34,11 +34,14 @@ func DirectionFromSigned(rpm float64) Direction {
 type Tier int
 
 const (
-	TierSingleStage       Tier = 1
-	TierObstacleRouting   Tier = 2
-	TierCompoundReduction Tier = 3
-	TierBranchedOutputs   Tier = 4
-	TierTightIndustrial   Tier = 5
+	TierSingleStage        Tier = 1
+	TierObstacleRouting    Tier = 2
+	TierCompoundReduction  Tier = 3
+	TierBranchedOutputs    Tier = 4
+	TierTightIndustrial    Tier = 5
+	TierLabyrinthCorridor  Tier = 6
+	TierForceBalanced      Tier = 7
+	TierFrontierIndustrial Tier = 8
 )
 
 // TierName returns the canonical slug for a tier.
@@ -54,6 +57,12 @@ func (t Tier) Name() string {
 		return "branched-multi-output"
 	case TierTightIndustrial:
 		return "tight-industrial"
+	case TierLabyrinthCorridor:
+		return "labyrinth-corridor"
+	case TierForceBalanced:
+		return "force-balanced-compound"
+	case TierFrontierIndustrial:
+		return "frontier-industrial-4out"
 	default:
 		return "unknown"
 	}
@@ -132,24 +141,28 @@ type MaterialSpec struct {
 	Name                string  `json:"name"`
 	DensityGPerMM3      float64 `json:"density_g_per_mm3"`
 	AllowableBendingMPa float64 `json:"allowable_bending_mpa"`
+	AllowableContactMPa float64 `json:"allowable_contact_mpa,omitempty"`
+	ElasticCoeffCp      float64 `json:"elastic_coeff_cp,omitempty"`
 }
 
 // ConstraintsSpec defines exact manufacturing, geometric, and mechanical constraints.
 type ConstraintsSpec struct {
-	AllowedModules  []float64 `json:"allowed_modules_mm"`
-	MinTeeth        int       `json:"min_teeth"`
-	MaxTeeth        int       `json:"max_teeth"`
-	MinFaceWidth    float64   `json:"min_face_width_mm"`
-	MaxFaceWidth    float64   `json:"max_face_width_mm"`
-	MinShaftRadius  float64   `json:"min_shaft_radius_mm"`
-	MaxShaftRadius  float64   `json:"max_shaft_radius_mm"`
-	MinHubWall      float64   `json:"min_hub_wall_mm"`
-	MeshTolerance   float64   `json:"mesh_tolerance_mm"`
-	MinClearance    float64   `json:"min_clearance_mm"`
-	MeshEfficiency  float64   `json:"mesh_efficiency"`
-	MinSafetyFactor float64   `json:"min_safety_factor"`
-	MaxMassGrams    float64   `json:"max_mass_grams,omitempty"`
-	MaxGears        int       `json:"max_gears,omitempty"`
+	AllowedModules         []float64 `json:"allowed_modules_mm"`
+	MinTeeth               int       `json:"min_teeth"`
+	MaxTeeth               int       `json:"max_teeth"`
+	MinFaceWidth           float64   `json:"min_face_width_mm"`
+	MaxFaceWidth           float64   `json:"max_face_width_mm"`
+	MinShaftRadius         float64   `json:"min_shaft_radius_mm"`
+	MaxShaftRadius         float64   `json:"max_shaft_radius_mm"`
+	MinHubWall             float64   `json:"min_hub_wall_mm"`
+	MeshTolerance          float64   `json:"mesh_tolerance_mm"`
+	MinClearance           float64   `json:"min_clearance_mm"`
+	MeshEfficiency         float64   `json:"mesh_efficiency"`
+	MinSafetyFactor        float64   `json:"min_safety_factor"`
+	MinContactSafetyFactor float64   `json:"min_contact_safety_factor,omitempty"`
+	MaxBearingLoadN        float64   `json:"max_bearing_load_n,omitempty"`
+	MaxMassGrams           float64   `json:"max_mass_grams,omitempty"`
+	MaxGears               int       `json:"max_gears,omitempty"`
 }
 
 // ReferenceBaseline records metrics of the procedurally verified reference solution.
@@ -256,31 +269,34 @@ type Diagnostic struct {
 
 // MeshEdge represents two physically meshing gears on the same layer.
 type MeshEdge struct {
-	GearA          string  `json:"gear_a"`
-	GearB          string  `json:"gear_b"`
-	ShaftA         string  `json:"shaft_a"`
-	ShaftB         string  `json:"shaft_b"`
-	Layer          int     `json:"layer"`
-	Module         float64 `json:"module_mm"`
-	CenterDistance float64 `json:"center_distance_mm"`
-	IdealDistance  float64 `json:"ideal_distance_mm"`
-	DistanceError  float64 `json:"distance_error_mm"`
-	PowerWatts     float64 `json:"power_watts"`
-	TangentialN    float64 `json:"tangential_force_n"`
-	PitchVelocity  float64 `json:"pitch_velocity_mps"`
-	DynamicFactor  float64 `json:"dynamic_factor_kv"`
+	GearA               string  `json:"gear_a"`
+	GearB               string  `json:"gear_b"`
+	ShaftA              string  `json:"shaft_a"`
+	ShaftB              string  `json:"shaft_b"`
+	Layer               int     `json:"layer"`
+	Module              float64 `json:"module_mm"`
+	CenterDistance      float64 `json:"center_distance_mm"`
+	IdealDistance       float64 `json:"ideal_distance_mm"`
+	DistanceError       float64 `json:"distance_error_mm"`
+	PowerWatts          float64 `json:"power_watts"`
+	TangentialN         float64 `json:"tangential_force_n"`
+	PitchVelocity       float64 `json:"pitch_velocity_mps"`
+	DynamicFactor       float64 `json:"dynamic_factor_kv"`
+	ContactStressMPa    float64 `json:"contact_stress_mpa,omitempty"`
+	ContactSafetyFactor float64 `json:"contact_safety_factor,omitempty"`
 }
 
 // ShaftResult summarizes simulated kinematics and axial span for a shaft.
 type ShaftResult struct {
-	ID        string    `json:"id"`
-	MinLayer  int       `json:"min_layer"`
-	MaxLayer  int       `json:"max_layer"`
-	Connected bool      `json:"connected"`
-	SignedRPM float64   `json:"signed_rpm"`
-	AbsRPM    float64   `json:"abs_rpm"`
-	Direction Direction `json:"direction,omitempty"`
-	BFSDepth  int       `json:"bfs_depth"`
+	ID           string    `json:"id"`
+	MinLayer     int       `json:"min_layer"`
+	MaxLayer     int       `json:"max_layer"`
+	Connected    bool      `json:"connected"`
+	SignedRPM    float64   `json:"signed_rpm"`
+	AbsRPM       float64   `json:"abs_rpm"`
+	Direction    Direction `json:"direction,omitempty"`
+	BFSDepth     int       `json:"bfs_depth"`
+	BearingLoadN float64   `json:"bearing_load_n,omitempty"`
 }
 
 // GearStressResult summarizes computed Lewis bending stress for a gear.
@@ -332,11 +348,13 @@ type EvalResult struct {
 	Outputs              []OutputReport     `json:"outputs"`
 	TotalMassGrams       float64            `json:"total_mass_grams"`
 	MassRatioVsRef       float64            `json:"mass_ratio_vs_ref"`
-	RequiredInputTorque  float64            `json:"required_input_torque_nm"`
-	RequiredInputPowerW  float64            `json:"required_input_power_w"`
-	MinSafetyFactor      float64            `json:"min_safety_factor"`
-	HasKinematicLock     bool               `json:"has_kinematic_lock"`
-	FailureCategoryCount map[string]int     `json:"failure_category_count"`
+	RequiredInputTorque    float64            `json:"required_input_torque_nm"`
+	RequiredInputPowerW    float64            `json:"required_input_power_w"`
+	MinSafetyFactor        float64            `json:"min_safety_factor"`
+	MinContactSafetyFactor float64            `json:"min_contact_safety_factor,omitempty"`
+	MaxBearingLoadN        float64            `json:"max_bearing_load_n,omitempty"`
+	HasKinematicLock       bool               `json:"has_kinematic_lock"`
+	FailureCategoryCount   map[string]int     `json:"failure_category_count"`
 }
 
 // DefaultSteel returns standard AISI 4140 alloy gear steel properties.
@@ -345,6 +363,8 @@ func DefaultSteel() MaterialSpec {
 		Name:                "AISI-4140-Alloy-Steel",
 		DensityGPerMM3:      7.85e-3, // 7850 kg/m^3
 		AllowableBendingMPa: 250.0,
+		AllowableContactMPa: 950.0,
+		ElasticCoeffCp:      191.0,
 	}
 }
 

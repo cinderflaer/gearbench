@@ -59,11 +59,13 @@ func Evaluate(spec schema.TaskSpec, design schema.Design) schema.EvalResult {
 		Outputs:              ka.outputReports,
 		TotalMassGrams:       sa.totalMassGrams,
 		MassRatioVsRef:       massRatio,
-		RequiredInputTorque:  sa.requiredInputTorque,
-		RequiredInputPowerW:  sa.requiredInputPowerW,
-		MinSafetyFactor:      sa.minSafetyFactor,
-		HasKinematicLock:     ka.hasLock,
-		FailureCategoryCount: catCounts,
+		RequiredInputTorque:    sa.requiredInputTorque,
+		RequiredInputPowerW:    sa.requiredInputPowerW,
+		MinSafetyFactor:        sa.minSafetyFactor,
+		MinContactSafetyFactor: sa.minContactSafetyFactor,
+		MaxBearingLoadN:        sa.maxBearingLoadN,
+		HasKinematicLock:       ka.hasLock,
+		FailureCategoryCount:   catCounts,
 	}
 }
 

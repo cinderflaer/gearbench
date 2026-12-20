@@ -24,6 +24,10 @@ func TestGenerateAllTiersDeterministicAndFeasible(t *testing.T) {
 			if res.Score.TotalScore < 95.0 {
 				t.Fatalf("tier=%d seed=%d reference score %.2f unexpectedly low", tier, s, res.Score.TotalScore)
 			}
+			if b1.Spec.Constraints.MaxFaceWidth > b1.Spec.Chassis.LayerThickness {
+				t.Fatalf("tier=%d seed=%d max_face_width_mm (%.2f) exceeds layer_thickness_mm (%.2f)",
+					tier, s, b1.Spec.Constraints.MaxFaceWidth, b1.Spec.Chassis.LayerThickness)
+			}
 
 			// Verify strict determinism on same (tier, seed).
 			b2, err := generator.Generate(tier, s)
@@ -70,8 +74,16 @@ func TestGenerateHardTiersDeterministicAndFeasible(t *testing.T) {
 			if res.Score.TotalScore < 95.0 {
 				t.Fatalf("tier=%d seed=%d reference score %.2f unexpectedly low", tier, s, res.Score.TotalScore)
 			}
+			if b1.Spec.Constraints.MaxFaceWidth > b1.Spec.Chassis.LayerThickness {
+				t.Fatalf("tier=%d seed=%d max_face_width_mm (%.2f) exceeds layer_thickness_mm (%.2f)",
+					tier, s, b1.Spec.Constraints.MaxFaceWidth, b1.Spec.Chassis.LayerThickness)
+			}
 			if b1.Spec.Constraints.MinContactSafetyFactor <= 0 {
 				t.Fatalf("tier=%d seed=%d expected active MinContactSafetyFactor", tier, s)
+			}
+			if b1.Spec.Constraints.MaxFaceWidth > b1.Spec.Chassis.LayerThickness {
+				t.Fatalf("tier=%d seed=%d max_face_width_mm (%.2f) exceeds layer_thickness_mm (%.2f)",
+					tier, s, b1.Spec.Constraints.MaxFaceWidth, b1.Spec.Chassis.LayerThickness)
 			}
 
 			// Verify strict determinism on same (tier, seed).

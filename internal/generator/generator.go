@@ -842,6 +842,9 @@ func finalizeBundle(b *synthBuilder, inShaft *synthShaft, inRPM float64, inDir s
 	if b == nil || inShaft == nil {
 		return schema.TaskBundle{}, false
 	}
+	if b.spec.Chassis.LayerThickness > 0 {
+		b.spec.Constraints.MaxFaceWidth = math.Min(b.spec.Constraints.MaxFaceWidth, b.spec.Chassis.LayerThickness)
+	}
 	b.spec.Input = schema.InputPortSpec{
 		ShaftID:   inShaft.shaft.ID,
 		X:         inShaft.shaft.X,

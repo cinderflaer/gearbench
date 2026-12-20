@@ -20,7 +20,7 @@ Software engineering has dozens of executable benchmarks; continuous physical en
 
 ---
 
-## Difficulty Taxonomy (5 Tiers)
+## Difficulty Taxonomy (Core Tiers 1–5 + Frontier Hard Tiers 6–8)
 
 | Tier | Slug | Layers | Outputs | Obstacles | Core Challenge |
 | :--- | :--- | :---: | :---: | :---: | :--- |
@@ -29,6 +29,9 @@ Software engineering has dozens of executable benchmarks; continuous physical en
 | **3** | `compound-reduction` | 3 | 1 | 0–1 | 2.5D coaxial compound shafts, high reduction, Lewis tooth stress sizing |
 | **4** | `branched-multi-output` | 3 | 2 | 1–2 | Power splitting across two distinct RPM/direction/torque outputs |
 | **5** | `tight-industrial` | 4 | 2–3 | 2–3 (layer-specific) | 0.5% RPM precision, 2.5D layer-hopping obstacles, mass & gear budgets |
+| **6** | `labyrinth-corridor` | 3 | 1 | 10–14 (dense) | 5-stage serpentine 2.5D maze, 0.02 mm mesh tol, 0.1% RPM tol, Hertzian pitting limit |
+| **7** | `force-balanced-compound` | 4 | 3 | 8–12 (dense) | 3-output compound splitter, 0.05% RPM tol, Hertzian pitting + 2D radial bearing load cap |
+| **8** | `frontier-industrial-4out` | 5 | 4 | 12–16 (dense) | 4-output 5-layer industrial gearbox, 0.05% RPM tol, pitting + bearing load + 1.08× mass cap |
 
 ---
 
@@ -60,6 +63,14 @@ Measured on the deterministic `seed=2026` 50-task suite (`5 tiers × 10 tasks`, 
 | `naive-inline` | **0.0%** | 18.50 | 0% | 0% | 0% | 0% | 0% |
 | `direct-pair-search` (analytical 2/3-gear) | **20.0%** | 34.08 | 100% | 0% | 0% | 0% | 0% |
 | `reference-oracle` (synthesized upper bound) | **100.0%** | 97.00 | 100% | 100% | 100% | 100% | 100% |
+
+Measured on the deterministic `seed=2026` **Frontier Hard** 15-task suite (`Tiers 6–8 × 5 tasks`, `go run ./cmd/gearbench baseline --base-seed 2026 --per-tier 5 --hard`):
+
+| Solver | Overall `Pass@1` | Mean Score | T6 | T7 | T8 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `naive-inline` | **0.0%** | 14.78 | 0% | 0% | 0% |
+| `direct-pair-search` (analytical 2/3-gear) | **0.0%** | 14.78 | 0% | 0% | 0% |
+| `reference-oracle` (synthesized upper bound) | **100.0%** | 97.00 | 100% | 100% | 100% |
 
 ---
 
@@ -98,6 +109,11 @@ OPENAI_API_KEY=... go run ./cmd/gearbench eval \
 
 # Export a Harbor-compatible benchmark bundle (with oracle solve.sh scripts)
 go run ./cmd/gearbench harbor --base-seed 2026 --per-tier 1 --out-dir harbor_tasks --include-oracle
+
+# Generate Frontier Hard Tiers 6–8 dataset, Harbor bundle, and baselines
+go run ./cmd/gearbench suite --base-seed 2026 --per-tier 5 --out-dir datasets/v1_hard --hard
+go run ./cmd/gearbench harbor --base-seed 2026 --per-tier 1 --out-dir harbor_tasks_hard --include-oracle --hard
+go run ./cmd/gearbench baseline --base-seed 2026 --per-tier 5 --hard
 ```
 
 ---

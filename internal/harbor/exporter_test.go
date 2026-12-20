@@ -240,3 +240,79 @@ func TestExportSuiteAgentModeNoOracleAndValidation(t *testing.T) {
 		t.Errorf("expected error for empty OutDir")
 	}
 }
+
+func TestExportHardSuiteOracleEndToEnd(t *testing.T) {
+	tmp := t.TempDir()
+	outDir := filepath.Join(tmp, "harbor_hard")
+
+	summary, err := ExportSuite(Options{
+		BaseSeed:      2026,
+		PerTier:       1,
+		OutDir:        outDir,
+		Mode:          ModeSingleShot,
+		IncludeOracle: true,
+		Hard:          true,
+	})
+	if err != nil {
+		t.Fatalf("ExportSuite hard failed: %v", err)
+	}
+	if summary.TotalTasks != 3 || len(summary.Tasks) != 3 {
+		t.Fatalf("expected 3 hard tasks, got %d", summary.TotalTasks)
+	}
+
+	repoRoot, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatalf("resolve repo root: %v", err)
+	}
+	binPath := filepath.Join(tmp, "gearbench")
+	buildCmd := exec.Command("go", "build", "-o", binPath, "./cmd/gearbench")
+	buildCmd.Dir = repoRoot
+	if out, berr := buildCmd.CombinedOutput(); berr != nil {
+		t.Fatalf("go build gearbench failed: %v\n%s", berr, string(out))
+	}
+
+	for _, task := range summary.Tasks {
+		if task.Tier < 6 || task.Tier > 8 || task.Difficulty != "hard" {
+			t.Fatalf("unexpected hard task metadata: %+v", task)
+		}
+		taskDir := filepath.Join(outDir, task.ID)
+		designPath := filepath.Join(tmp, "ws", task.ID, "design.json")
+		logDir := filepath.Join(tmp, "logs", task.ID)
+
+		solveCmd := exec.Command(filepath.Join(taskDir, "solution", "solve.sh"))
+		solveCmd.Env = append(os.Environ(), "DESIGN_PATH="+designPath)
+		if out, serr := solveCmd.CombinedOutput(); serr != nil {
+			t.Fatalf("solve.sh for %s failed: %v\n%s", task.ID, serr, string(out))
+		}
+
+		testCmd := exec.Command(filepath.Join(taskDir, "tests", "test.sh"))
+		testCmd.Env = append(os.Environ(),
+			"GEARBENCH_BIN="+binPath,
+			"DESIGN_PATH="+designPath,
+			"SPEC_PATH="+filepath.Join(taskDir, "tests", "spec.json"),
+			"VERIFIER_LOG_DIR="+logDir,
+		)
+		if out, terr := testCmd.CombinedOutput(); terr != nil {
+			t.Fatalf("test.sh for %s failed: %v\n%s", task.ID, terr, string(out))
+		}
+
+		rewardTxt, rerr := os.ReadFile(filepath.Join(logDir, "reward.txt"))
+		if rerr != nil {
+			t.Fatalf("read reward.txt for %s: %v", task.ID, rerr)
+		}
+		if got := strings.TrimSpace(string(rewardTxt)); got != "1.0" {
+			t.Fatalf("hard task %s reward.txt = %q, want 1.0", task.ID, got)
+		}
+		rewardJSON, jerr := os.ReadFile(filepath.Join(logDir, "reward.json"))
+		if jerr != nil {
+			t.Fatalf("read reward.json for %s: %v", task.ID, jerr)
+		}
+		var payload rewardPayload
+		if uerr := json.Unmarshal(rewardJSON, &payload); uerr != nil {
+			t.Fatalf("decode reward.json for %s: %v", task.ID, uerr)
+		}
+		if payload.Feasible != 1 || payload.TotalScore < 95.0 {
+			t.Fatalf("hard task %s unexpected reward payload: %+v", task.ID, payload)
+		}
+	}
+}

@@ -1,4 +1,4 @@
-# GearBench Formal Mathematical Specification (v1.0.0)
+# GearBench Formal Mathematical Specification (v1.1.0)
 
 This document defines the exact physical, geometric, kinematic, and structural rules enforced deterministically by `internal/physics.Evaluate`.
 
@@ -77,12 +77,30 @@ On a non-locked driven drivetrain:
      $$\sigma_i = K_v \frac{F_t}{b_{\text{eff}} \cdot m \cdot Y(z_i)} \quad (\text{MPa})$$
      where $Y(z)$ is linearly interpolated from Shigley's 20° full-depth Lewis form factor table ($Y(12)=0.245, Y(20)=0.322, Y(40)\approx 0.389, Y(100)=0.447$).
    - Safety factor: $SF_i = \sigma_{\text{allow}} / \max(\sigma_i) \ge SF_{\min}$ (default AISI 4140 steel: $\sigma_{\text{allow}} = 250\text{ MPa}, SF_{\min} = 1.5$).
-5. **Steel Mass** ($\rho = 7.85 \times 10^{-3}\text{ g/mm}^3$):
+5. **Hertzian Contact / Pitting Stress (v1.1 opt-in, active when `min_contact_safety_factor > 0`):**
+   On each loaded mesh $(g_u \to g_v)$ with smaller pitch diameter $d_{p,\min} = 2\min(r_{p,u}, r_{p,v})$ (`mm`), gear ratio $u = \max(z_u, z_v)/\min(z_u, z_v) \ge 1$, and elastic coefficient $C_p = 191.0\;\text{MPa}^{1/2}$ (steel-on-steel):
+   $$\sigma_H = C_p \sqrt{\frac{K_v F_t}{b_{\text{eff}}\, d_{p,\min}} \cdot \frac{u + 1}{u}} \quad (\text{MPa}), \qquad SF_H = \frac{\sigma_{H,\text{allow}}}{\sigma_H} \ge SF_{H,\min}$$
+   Default case-hardened AISI 4140 steel: $\sigma_{H,\text{allow}} = 950\text{ MPa}$. Violations emit `CONTACT_STRESS_FAILURE` (`CatStress`).
+6. **2D Vector Bearing Radial Load (v1.1 opt-in, active when `max_bearing_load_n > 0`):**
+   On each loaded mesh $(u \to v)$ with unit centerline vector $\hat{e}_{uv} = (x_v - x_u, y_v - y_u)/d$, 20° separating radial force $F_r = F_t \tan 20^\circ$, and driver spin sign $s = \operatorname{sgn}(\omega_u) \in \{+1, -1\}$, the tangent vector is $\hat{t}_{uv} = (-s\,\hat{e}_{uv,y},\; s\,\hat{e}_{uv,x})$. The 2D action force on driven shaft $v$ is $\vec{F}_{u\to v} = F_r \hat{e}_{uv} + F_t \hat{t}_{uv}$, and the reaction on driver shaft $u$ is $-\vec{F}_{u\to v}$. Summing vector forces over all meshes touching shaft $S$ gives resultant radial bearing load:
+   $$F_{\text{bearing}}(S) = \sqrt{\left(\sum F_x\right)^2 + \left(\sum F_y\right)^2} \le F_{\text{bearing,max}}$$
+   Violations emit `BEARING_LOAD_EXCEEDED` (`CatStress`). Balanced multi-branch splitters cancel opposing forces vectorially.
+7. **Steel Mass** ($\rho = 7.85 \times 10^{-3}\text{ g/mm}^3$):
    $$M = \rho \left[ \sum_{g} \pi (r_{p,g}^2 - r_{\text{shaft}(g)}^2)\, b_g + \sum_{S} \pi r_S^2 \,(L_{\max}(S) - L_{\min}(S) + 1)\, t_L \right]$$
 
 ---
 
-## 6. Anti-Contamination Protocol
+## 6. Frontier Hard Tiers (Tiers 6–8, v1.1)
+
+Tiers 6–8 (`gearbench suite --hard`, `gearbench harbor --hard`) preserve Tiers 1–5 completely unchanged while adding dense obstacle packing (`10–16` keep-out blocks leaving ~3–6 mm corridors), `0.02 mm` mesh tolerance, `0.05–0.1%` RPM tolerance, Hertzian pitting limits, 2D vector bearing load caps, and tight mass/gear budgets (`1.08×–1.15×` reference mass):
+
+- **Tier 6 (`labyrinth-corridor`):** 3 layers (`380×260 mm`), 1 output via 5-stage serpentine 2.5D path (6 shafts, 8 gears), 10–14 dense obstacles, `MinContactSafetyFactor = 1.25`.
+- **Tier 7 (`force-balanced-compound`):** 4 layers (`420×300 mm`), 3 outputs across layers 1–3, 8–12 dense obstacles, `0.05%` RPM tol, `MinContactSafetyFactor = 1.30`, `MaxBearingLoadN = 1.20× ref`.
+- **Tier 8 (`frontier-industrial-4out`):** 5 layers (`460×340 mm`), 4 outputs across layers 1–4, 12–16 dense obstacles, `0.05%` RPM tol, `MinContactSafetyFactor = 1.30`, `MaxBearingLoadN = 1.15× ref`, `MaxMassGrams = 1.08× ref`.
+
+---
+
+## 7. Anti-Contamination Protocol
 
 - Public development suites (`gearbench suite --base-seed 2026`) omit `refs/` by default so only `TaskSpec` JSON files are distributed.
 - Private evaluation leaderboards generate disjoint seed ranges (`--base-seed 900000`) at evaluation time.

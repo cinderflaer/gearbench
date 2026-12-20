@@ -73,37 +73,50 @@ func DynamicFactorAGMA(pitchVelocityMPS float64) float64 {
 }
 
 type stressAnalysis struct {
-	gearStresses        []schema.GearStressResult
-	diagnostics         []schema.Diagnostic
-	totalMassGrams      float64
-	requiredInputTorque float64
-	requiredInputPowerW float64
-	minSafetyFactor     float64
-	stressedGearsTotal  int
-	stressedGearsSafe   int
+	gearStresses           []schema.GearStressResult
+	diagnostics            []schema.Diagnostic
+	totalMassGrams         float64
+	requiredInputTorque    float64
+	requiredInputPowerW    float64
+	minSafetyFactor        float64
+	minContactSafetyFactor float64
+	maxBearingLoadN        float64
+	stressedGearsTotal     int
+	stressedGearsSafe      int
 }
 
 //syubil:requires nonnil(ga) && nonnil(ka)
 func analyzeStressAndMass(spec schema.TaskSpec, ga *geometryAnalysis, ka *kinematicsAnalysis) *stressAnalysis {
 	sa := &stressAnalysis{
-		minSafetyFactor: math.Inf(1),
+		minSafetyFactor:        math.Inf(1),
+		minContactSafetyFactor: math.Inf(1),
 	}
 	if ga == nil || ka == nil {
 		return sa
 	}
 
+	defSteel := schema.DefaultSteel()
 	rho := spec.Material.DensityGPerMM3
 	if rho <= 0 {
-		rho = schema.DefaultSteel().DensityGPerMM3
+		rho = defSteel.DensityGPerMM3
 	}
 	allowMPa := spec.Material.AllowableBendingMPa
 	if allowMPa <= 0 {
-		allowMPa = schema.DefaultSteel().AllowableBendingMPa
+		allowMPa = defSteel.AllowableBendingMPa
+	}
+	allowContactMPa := spec.Material.AllowableContactMPa
+	if allowContactMPa <= 0 {
+		allowContactMPa = defSteel.AllowableContactMPa
+	}
+	cp := spec.Material.ElasticCoeffCp
+	if cp <= 0 {
+		cp = defSteel.ElasticCoeffCp
 	}
 	eta := spec.Constraints.MeshEfficiency
 	if eta <= 0 || eta > 1.0 {
 		eta = 0.98
 	}
+	tan20 := math.Tan(20.0 * math.Pi / 180.0)
 
 	// 1. Compute physical steel mass (gears + shafts) unconditionally for valid geometries.
 	gearMass := make(map[string]float64, len(ga.sortedGearIDs))
@@ -144,6 +157,8 @@ func analyzeStressAndMass(spec schema.TaskSpec, ga *geometryAnalysis, ka *kinema
 
 	// 2. Backward power flow from outputs to input along the BFS DAG.
 	maxGearStress := make(map[string]float64, len(ga.sortedGearIDs))
+	bearingFx := make(map[string]float64, len(ga.sortedShaftIDs))
+	bearingFy := make(map[string]float64, len(ga.sortedShaftIDs))
 
 	if !ka.hasLock && len(ka.bfsOrder) > 0 {
 		powerNeed := make(map[string]float64, len(ka.bfsOrder))
@@ -226,8 +241,92 @@ func analyzeStressAndMass(spec schema.TaskSpec, ga *geometryAnalysis, ka *kinema
 								}
 							}
 						}
+
+						// Hertzian contact / pitting stress (Shigley/AGMA 20-deg full-depth steel spur gears).
+						rpDriven := gDriven.PitchRadius()
+						dpMin := 2.0 * math.Min(rpDrive, rpDriven)
+						zMin := float64(min(gDrive.Teeth, gDriven.Teeth))
+						zMax := float64(max(gDrive.Teeth, gDriven.Teeth))
+						if bEff > 0 && dpMin > 0 && zMin > 0 && zMax >= zMin && ft > 0 && kv > 0 && cp > 0 {
+							uRatio := zMax / zMin
+							denomH := bEff * dpMin
+							if uRatio > 0 && denomH > 0 {
+								radicand := (kv * ft / denomH) * ((uRatio + 1.0) / uRatio)
+								if radicand > 0 {
+									sigmaH := cp * math.Sqrt(radicand)
+									if sigmaH > 0 {
+										m.ContactStressMPa = sigmaH
+										csf := allowContactMPa / sigmaH
+										m.ContactSafetyFactor = csf
+										if csf < sa.minContactSafetyFactor {
+											sa.minContactSafetyFactor = csf
+										}
+										if spec.Constraints.MinContactSafetyFactor > 0 && csf < spec.Constraints.MinContactSafetyFactor-1e-6 {
+											sa.diagnostics = append(sa.diagnostics, schema.Diagnostic{
+												Code:     "CONTACT_STRESS_FAILURE",
+												Category: schema.CatStress,
+												Severity: schema.SeverityError,
+												Entities: []string{gDrive.ID, gDriven.ID},
+												Layer:    intPtr(m.Layer),
+												Message:  fmt.Sprintf("mesh %q-%q Hertzian contact stress %.2f MPa gives safety factor %.2f < required %.2f", gDrive.ID, gDriven.ID, sigmaH, csf, spec.Constraints.MinContactSafetyFactor),
+												Measured: csf,
+												Limit:    spec.Constraints.MinContactSafetyFactor,
+											})
+										}
+									}
+								}
+							}
+						}
+
+						// 2D vector bearing radial load accumulation (action on driven v, reaction on driver u).
+						uMeta := ga.shaftsByID[uShaft]
+						vMeta := ga.shaftsByID[v]
+						if uMeta != nil && vMeta != nil && ft > 0 {
+							dx := vMeta.shaft.X - uMeta.shaft.X
+							dy := vMeta.shaft.Y - uMeta.shaft.Y
+							dist := math.Hypot(dx, dy)
+							if dist > 0 {
+								ux := dx / dist
+								uy := dy / dist
+								fr := ft * tan20
+								spinSign := 1.0
+								if uRes.SignedRPM < 0 {
+									spinSign = -1.0
+								}
+								tux := -spinSign * uy
+								tuy := spinSign * ux
+								fxOnV := fr*ux + ft*tux
+								fyOnV := fr*uy + ft*tuy
+								bearingFx[v] += fxOnV
+								bearingFy[v] += fyOnV
+								bearingFx[uShaft] -= fxOnV
+								bearingFy[uShaft] -= fyOnV
+							}
+						}
 					}
 				}
+			}
+		}
+
+		// Record resultant 2D radial bearing loads per shaft and check optional limit.
+		for _, sid := range ga.sortedShaftIDs {
+			fBear := math.Hypot(bearingFx[sid], bearingFy[sid])
+			if sr := ka.shaftResults[sid]; sr != nil {
+				sr.BearingLoadN = fBear
+			}
+			if fBear > sa.maxBearingLoadN {
+				sa.maxBearingLoadN = fBear
+			}
+			if spec.Constraints.MaxBearingLoadN > 0 && fBear > spec.Constraints.MaxBearingLoadN+1e-6 {
+				sa.diagnostics = append(sa.diagnostics, schema.Diagnostic{
+					Code:     "BEARING_LOAD_EXCEEDED",
+					Category: schema.CatStress,
+					Severity: schema.SeverityError,
+					Entities: []string{sid},
+					Message:  fmt.Sprintf("shaft %q radial bearing load %.2f N exceeds max_bearing_load_n %.2f N", sid, fBear, spec.Constraints.MaxBearingLoadN),
+					Measured: fBear,
+					Limit:    spec.Constraints.MaxBearingLoadN,
+				})
 			}
 		}
 
@@ -287,6 +386,9 @@ func analyzeStressAndMass(spec schema.TaskSpec, ga *geometryAnalysis, ka *kinema
 
 	if math.IsInf(sa.minSafetyFactor, 1) {
 		sa.minSafetyFactor = 0
+	}
+	if math.IsInf(sa.minContactSafetyFactor, 1) {
+		sa.minContactSafetyFactor = 0
 	}
 
 	return sa

@@ -31,6 +31,7 @@ type Options struct {
 	Mode          string
 	DockerImage   string
 	IncludeOracle bool
+	Hard          bool
 }
 
 // TaskEntry describes a single exported Harbor task in dataset.json.
@@ -67,7 +68,12 @@ func ExportSuite(opts Options) (Summary, error) {
 		return Summary{}, err
 	}
 
-	bundles, err := generator.GenerateSuite(norm.BaseSeed, norm.PerTier)
+	var bundles []schema.TaskBundle
+	if norm.Hard {
+		bundles, err = generator.GenerateHardSuite(norm.BaseSeed, norm.PerTier)
+	} else {
+		bundles, err = generator.GenerateSuite(norm.BaseSeed, norm.PerTier)
+	}
 	if err != nil {
 		return Summary{}, fmt.Errorf("generate suite: %w", err)
 	}
@@ -131,6 +137,7 @@ func normalizeOptions(opts Options) (Options, error) {
 		Mode:          mode,
 		DockerImage:   image,
 		IncludeOracle: opts.IncludeOracle,
+		Hard:          opts.Hard,
 	}, nil
 }
 

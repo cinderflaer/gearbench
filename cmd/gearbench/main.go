@@ -83,18 +83,18 @@ func printUsage(w io.Writer) error {
 	return outln(w, `GearBench — Deterministic 2.5D Mechanical Gearbox & Spatial-Kinematic Synthesis Benchmark
 
 Usage:
-  gearbench generate  --tier <1..5> --seed <int> [--out-spec file] [--out-ref file] [--svg file]
-  gearbench suite     --base-seed <int> --per-tier <N> --out-dir <dir> [--include-ref]
+  gearbench generate  --tier <1..8> --seed <int> [--out-spec file] [--out-ref file] [--svg file]
+  gearbench suite     --base-seed <int> --per-tier <N> --out-dir <dir> [--include-ref] [--hard]
   gearbench verify    --spec <spec.json> --design <design.json> [--svg <out.svg>] [--json]
-  gearbench baseline  --base-seed <int> --per-tier <N>
+  gearbench baseline  --base-seed <int> --per-tier <N> [--hard]
   gearbench eval      --suite-dir <dir> --base-url <url> --model <name> [--max-turns 1] [--out report.json] [--svg-dir dir]
   gearbench prompt    --spec <spec.json>
-  gearbench harbor    --base-seed <int> --per-tier <N> --out-dir <dir> [--mode single-shot|agent] [--include-oracle]`)
+  gearbench harbor    --base-seed <int> --per-tier <N> --out-dir <dir> [--mode single-shot|agent] [--include-oracle] [--hard]`)
 }
 
 func cmdGenerate(args []string, stdout io.Writer) error {
 	fs := flag.NewFlagSet("generate", flag.ContinueOnError)
-	tier := fs.Int("tier", 1, "difficulty tier (1..5)")
+	tier := fs.Int("tier", 1, "difficulty tier (1..8)")
 	seed := fs.Int64("seed", 1, "deterministic generator seed")
 	outSpec := fs.String("out-spec", "", "write TaskSpec JSON to path")
 	outRef := fs.String("out-ref", "", "write reference Design JSON to path")
@@ -142,14 +142,23 @@ func cmdGenerate(args []string, stdout io.Writer) error {
 func cmdSuite(args []string, stdout io.Writer) error {
 	fs := flag.NewFlagSet("suite", flag.ContinueOnError)
 	baseSeed := fs.Int64("base-seed", 2026, "base deterministic seed")
-	perTier := fs.Int("per-tier", 10, "tasks per difficulty tier (total 5 * per-tier)")
+	perTier := fs.Int("per-tier", 10, "tasks per difficulty tier")
 	outDir := fs.String("out-dir", "datasets/v1", "output directory for benchmark suite")
 	includeRef := fs.Bool("include-ref", false, "also write private reference designs under refs/")
+	hard := fs.Bool("hard", false, "generate Frontier Hard Tiers 6..8 instead of Tiers 1..5")
 	if err := fs.Parse(args); err != nil {
 		return fmt.Errorf("parse flags: %w", err)
 	}
 
-	bundles, err := generator.GenerateSuite(*baseSeed, *perTier)
+	var (
+		bundles []schema.TaskBundle
+		err     error
+	)
+	if *hard {
+		bundles, err = generator.GenerateHardSuite(*baseSeed, *perTier)
+	} else {
+		bundles, err = generator.GenerateSuite(*baseSeed, *perTier)
+	}
 	if err != nil {
 		return fmt.Errorf("generate suite: %w", err)
 	}
@@ -220,7 +229,11 @@ func cmdSuite(args []string, stdout io.Writer) error {
 	if werr := writeJSON(filepath.Join(*outDir, "manifest.json"), manifest); werr != nil {
 		return werr
 	}
-	return outf(stdout, "Wrote %d GearBench tasks (5 tiers x %d) to %s\n", len(bundles), *perTier, *outDir)
+	tierCount := 5
+	if *hard {
+		tierCount = 3
+	}
+	return outf(stdout, "Wrote %d GearBench tasks (%d tiers x %d) to %s\n", len(bundles), tierCount, *perTier, *outDir)
 }
 
 func cmdVerify(args []string, stdout io.Writer) error {
@@ -289,11 +302,20 @@ func cmdBaseline(args []string, stdout io.Writer) error {
 	fs := flag.NewFlagSet("baseline", flag.ContinueOnError)
 	baseSeed := fs.Int64("base-seed", 2026, "base deterministic seed")
 	perTier := fs.Int("per-tier", 10, "tasks per tier")
+	hard := fs.Bool("hard", false, "evaluate Frontier Hard Tiers 6..8 instead of Tiers 1..5")
 	if err := fs.Parse(args); err != nil {
 		return fmt.Errorf("parse flags: %w", err)
 	}
 
-	bundles, err := generator.GenerateSuite(*baseSeed, *perTier)
+	var (
+		bundles []schema.TaskBundle
+		err     error
+	)
+	if *hard {
+		bundles, err = generator.GenerateHardSuite(*baseSeed, *perTier)
+	} else {
+		bundles, err = generator.GenerateSuite(*baseSeed, *perTier)
+	}
 	if err != nil {
 		return fmt.Errorf("generate suite: %w", err)
 	}
@@ -303,15 +325,28 @@ func cmdBaseline(args []string, stdout io.Writer) error {
 		solver.DirectPairSearchSolver{},
 	}
 
-	if werr := outf(stdout, "GearBench Calibration Baselines (seed=%d, %d tasks = 5 tiers x %d)\n", *baseSeed, len(bundles), *perTier); werr != nil {
-		return werr
-	}
-	if werr := outf(stdout, "%-20s | %8s | %8s | %6s %6s %6s %6s %6s\n",
-		"Solver", "Pass@1", "MeanScr", "T1", "T2", "T3", "T4", "T5"); werr != nil {
-		return werr
-	}
-	if werr := outln(stdout, strings.Repeat("-", 78)); werr != nil {
-		return werr
+	if *hard {
+		if werr := outf(stdout, "GearBench Hard Calibration Baselines (seed=%d, %d tasks = 3 tiers x %d)\n", *baseSeed, len(bundles), *perTier); werr != nil {
+			return werr
+		}
+		if werr := outf(stdout, "%-20s | %8s | %8s | %6s %6s %6s\n",
+			"Solver", "Pass@1", "MeanScr", "T6", "T7", "T8"); werr != nil {
+			return werr
+		}
+		if werr := outln(stdout, strings.Repeat("-", 64)); werr != nil {
+			return werr
+		}
+	} else {
+		if werr := outf(stdout, "GearBench Calibration Baselines (seed=%d, %d tasks = 5 tiers x %d)\n", *baseSeed, len(bundles), *perTier); werr != nil {
+			return werr
+		}
+		if werr := outf(stdout, "%-20s | %8s | %8s | %6s %6s %6s %6s %6s\n",
+			"Solver", "Pass@1", "MeanScr", "T1", "T2", "T3", "T4", "T5"); werr != nil {
+			return werr
+		}
+		if werr := outln(stdout, strings.Repeat("-", 78)); werr != nil {
+			return werr
+		}
 	}
 
 	printSummary := func(name string, evalFn func(schema.TaskBundle) schema.EvalResult) error {
@@ -331,6 +366,17 @@ func cmdBaseline(args []string, stdout io.Writer) error {
 			})
 		}
 		rep := eval.Aggregate(name, 1, summaries)
+		if *hard {
+			tierRates := [3]float64{}
+			for _, ta := range rep.PerTier {
+				if ta.Tier >= 6 && ta.Tier <= 8 {
+					tierRates[ta.Tier-6] = ta.PassAt1Rate * 100.0
+				}
+			}
+			return outf(stdout, "%-20s | %7.1f%% | %8.2f | %5.0f%% %5.0f%% %5.0f%%\n",
+				name, rep.PassAt1Rate*100.0, rep.MeanBestScore,
+				tierRates[0], tierRates[1], tierRates[2])
+		}
 		tierRates := [5]float64{}
 		for _, ta := range rep.PerTier {
 			if ta.Tier >= 1 && ta.Tier <= 5 {
@@ -485,11 +531,12 @@ func cmdPrompt(args []string, stdout io.Writer) error {
 func cmdHarbor(args []string, stdout io.Writer) error {
 	fs := flag.NewFlagSet("harbor", flag.ContinueOnError)
 	baseSeed := fs.Int64("base-seed", 2026, "base deterministic seed")
-	perTier := fs.Int("per-tier", 1, "tasks per difficulty tier (total 5 * per-tier)")
+	perTier := fs.Int("per-tier", 1, "tasks per difficulty tier")
 	outDir := fs.String("out-dir", "harbor_tasks", "output directory for Harbor task bundle")
 	mode := fs.String("mode", harbor.ModeSingleShot, "Harbor container mode (single-shot|agent)")
 	dockerImage := fs.String("docker-image", "", "override base Docker image for task Dockerfiles")
 	includeOracle := fs.Bool("include-oracle", true, "write verified reference solution/solve.sh oracle scripts")
+	hard := fs.Bool("hard", false, "export Frontier Hard Tiers 6..8 instead of Tiers 1..5")
 	if err := fs.Parse(args); err != nil {
 		return fmt.Errorf("parse flags: %w", err)
 	}
@@ -501,13 +548,18 @@ func cmdHarbor(args []string, stdout io.Writer) error {
 		Mode:          *mode,
 		DockerImage:   *dockerImage,
 		IncludeOracle: *includeOracle,
+		Hard:          *hard,
 	})
 	if err != nil {
 		return fmt.Errorf("export harbor suite: %w", err)
 	}
 
-	return outf(stdout, "Exported %d Harbor tasks (5 tiers x %d, mode=%s, oracle=%v) to %s\n",
-		summary.TotalTasks, summary.PerTier, summary.Mode, summary.IncludeOracle, summary.OutDir)
+	tierCount := 5
+	if *hard {
+		tierCount = 3
+	}
+	return outf(stdout, "Exported %d Harbor tasks (%d tiers x %d, mode=%s, oracle=%v, hard=%v) to %s\n",
+		summary.TotalTasks, tierCount, summary.PerTier, summary.Mode, summary.IncludeOracle, *hard, summary.OutDir)
 }
 
 func readJSON(path string, dst any) error {

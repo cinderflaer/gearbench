@@ -67,6 +67,12 @@ func analyzeGeometry(spec schema.TaskSpec, design schema.Design) *geometryAnalys
 	}
 
 	addDiag := func(d schema.Diagnostic) {
+		if !schema.IsFinite(d.Measured) {
+			d.Measured = 0
+		}
+		if !schema.IsFinite(d.Limit) {
+			d.Limit = 0
+		}
 		ga.diagnostics = append(ga.diagnostics, d)
 	}
 

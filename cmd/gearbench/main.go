@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"sort"
@@ -404,16 +405,21 @@ func cmdEval(args []string, stdout io.Writer) error {
 		}
 	}
 
+	reqTimeout := *timeoutSec
+	if reqTimeout <= 0 {
+		reqTimeout = 120
+	}
 	client := &eval.OpenAIClient{
 		BaseURL:     *baseURL,
 		APIKey:      os.Getenv(*apiKeyEnv),
 		Model:       *model,
 		Temperature: 0.0,
+		HTTPClient:  &http.Client{Timeout: time.Duration(reqTimeout) * time.Second},
 	}
 
 	summaries := make([]eval.TaskEvalSummary, 0, len(specs))
 	for _, sp := range specs {
-		ctx, cancel := context.WithTimeout(context.Background(), time.Duration(*timeoutSec*(*maxTurns+1))*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), time.Duration(reqTimeout*(*maxTurns+1))*time.Second)
 		sum, err := eval.RunTask(ctx, client, sp, *maxTurns)
 		cancel()
 		if err != nil {

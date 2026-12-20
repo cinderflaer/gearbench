@@ -463,7 +463,7 @@
       "seed": 52027,
       "outputs": 2,
       "obstacles": 2,
-      "ref_mass_grams": 2860,
+      "ref_mass_grams": 2923.49,
       "ref_gear_count": 10,
       "spec_path": "specs/gb-t5-052027.json"
     },
@@ -483,10 +483,10 @@
       "tier": 5,
       "tier_name": "tight-industrial",
       "seed": 52029,
-      "outputs": 2,
+      "outputs": 3,
       "obstacles": 2,
-      "ref_mass_grams": 3134.65,
-      "ref_gear_count": 10,
+      "ref_mass_grams": 3042.23,
+      "ref_gear_count": 12,
       "spec_path": "specs/gb-t5-052029.json"
     },
     {
@@ -507,7 +507,7 @@
       "seed": 52031,
       "outputs": 2,
       "obstacles": 2,
-      "ref_mass_grams": 2811.47,
+      "ref_mass_grams": 3234.88,
       "ref_gear_count": 10,
       "spec_path": "specs/gb-t5-052031.json"
     },
@@ -516,10 +516,10 @@
       "tier": 5,
       "tier_name": "tight-industrial",
       "seed": 52032,
-      "outputs": 2,
+      "outputs": 3,
       "obstacles": 2,
-      "ref_mass_grams": 2813.02,
-      "ref_gear_count": 10,
+      "ref_mass_grams": 3130.93,
+      "ref_gear_count": 12,
       "spec_path": "specs/gb-t5-052032.json"
     },
     {
@@ -529,7 +529,7 @@
       "seed": 52033,
       "outputs": 2,
       "obstacles": 2,
-      "ref_mass_grams": 2857.57,
+      "ref_mass_grams": 3208.52,
       "ref_gear_count": 10,
       "spec_path": "specs/gb-t5-052033.json"
     },

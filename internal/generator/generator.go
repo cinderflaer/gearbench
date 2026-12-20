@@ -708,10 +708,16 @@ func buildTier4(rng *rand.Rand, spec schema.TaskSpec, inRPM float64, inDir schem
 		return schema.TaskBundle{}, false
 	}
 
-	if !b.tryPlaceBlockingObstacle("obs_core_1", inShaft, outA, nil) {
-		_ = b.tryPlaceFreeObstacle("obs_core_1", nil)
+	obsPlaced := 0
+	if b.tryPlaceBlockingObstacle("obs_core_1", inShaft, outA, nil) || b.tryPlaceFreeObstacle("obs_core_1", nil) {
+		obsPlaced++
 	}
-	_ = b.tryPlaceFreeObstacle("obs_core_2", nil)
+	if b.tryPlaceFreeObstacle("obs_core_2", nil) {
+		obsPlaced++
+	}
+	if obsPlaced < 1 {
+		return schema.TaskBundle{}, false
+	}
 
 	tA := round2(10.0 + rng.Float64()*10.0)
 	tB := round2(14.0 + rng.Float64()*14.0)
@@ -773,21 +779,28 @@ func buildTier5(rng *rand.Rand, spec schema.TaskSpec, inRPM float64, inDir schem
 		reqs = append(reqs, outSpecReq{shaft: outC, portLayer: 3, tolPct: 0.5, torque: round2(4.0 + rng.Float64()*4.0)})
 	}
 
-	// Place at least 2 obstacles including a layer-specific keep-out block!
+	// Place at least 2 obstacles including at least 1 layer-specific keep-out block!
 	placed := 0
+	layerSpecific := 0
 	if b.tryPlaceBlockingObstacle("obs_bulkhead_1", inShaft, outA, nil) {
 		placed++
 	}
 	if b.tryPlaceBlockingObstacle("obs_shelf_2", inShaft, outB, []int{0, 1}) {
 		placed++
+		layerSpecific++
 	}
 	if b.tryPlaceFreeObstacle("obs_boss_3", []int{2, 3}) {
 		placed++
+		layerSpecific++
 	}
-	if placed < 2 {
-		if !b.tryPlaceFreeObstacle("obs_extra", nil) {
-			return schema.TaskBundle{}, false
+	if layerSpecific == 0 {
+		if b.tryPlaceFreeObstacle("obs_layer_guard", []int{0, 1}) {
+			placed++
+			layerSpecific++
 		}
+	}
+	if placed < 2 || layerSpecific < 1 {
+		return schema.TaskBundle{}, false
 	}
 
 	return finalizeBundle(b, inShaft, inRPM, inDir, reqs, 1.25)

@@ -41,7 +41,7 @@ GearBench evaluates both **pure spatial reasoning** and **agentic engineering de
 
 ### 0–100 Granular Score with Hard Feasibility Gate
 
-- **Infeasible designs cap strictly below 70.0:**
+- **Infeasible designs cap at `70.0` (never conflated with passing designs):**
   - Geometry & Clearance: `0–25`
   - Kinematics & Output Accuracy: `0–25`
   - Lewis Stress & Torque Margin: `0–20`
@@ -57,8 +57,8 @@ Measured on the deterministic `seed=2026` 50-task suite (`5 tiers × 10 tasks`, 
 
 | Solver | Overall `Pass@1` | Mean Score | T1 | T2 | T3 | T4 | T5 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `naive-inline` | **0.0%** | 18.70 | 0% | 0% | 0% | 0% | 0% |
-| `direct-pair-search` (analytical 2/3-gear) | **20.0%** | 34.28 | 100% | 0% | 0% | 0% | 0% |
+| `naive-inline` | **0.0%** | 18.50 | 0% | 0% | 0% | 0% | 0% |
+| `direct-pair-search` (analytical 2/3-gear) | **20.0%** | 34.08 | 100% | 0% | 0% | 0% | 0% |
 | `reference-oracle` (synthesized upper bound) | **100.0%** | 97.00 | 100% | 100% | 100% | 100% | 100% |
 
 ---

@@ -171,6 +171,7 @@ func RunTask(ctx context.Context, client ChatClient, spec schema.TaskSpec, maxTu
 		Tier:     spec.Tier,
 		TierName: spec.TierName,
 	}
+	hasValidEval := false
 
 	for turn := 1; turn <= maxTurns; turn++ {
 		reply, err := client.Complete(ctx, messages)
@@ -199,6 +200,9 @@ func RunTask(ctx context.Context, client ChatClient, spec schema.TaskSpec, maxTu
 				},
 			}
 			summary.Turns = append(summary.Turns, rec)
+			if !hasValidEval {
+				summary.BestResult = rec.Result
+			}
 			if turn < maxTurns {
 				messages = append(messages, Message{
 					Role:    "user",
@@ -217,7 +221,8 @@ func RunTask(ctx context.Context, client ChatClient, spec schema.TaskSpec, maxTu
 		})
 		summary.FinalScore = res.Score.TotalScore
 
-		if turn == 1 || res.Score.TotalScore > summary.BestScore || (res.Feasible && !summary.Feasible) {
+		if !hasValidEval || res.Score.TotalScore > summary.BestScore || (res.Feasible && !summary.Feasible) {
+			hasValidEval = true
 			summary.BestScore = res.Score.TotalScore
 			summary.BestDesign = design
 			summary.BestResult = res

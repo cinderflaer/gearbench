@@ -14,56 +14,71 @@
   },
   "obstacles": [
     {
+      "id": "obs_shelf_2",
+      "x_mm": 119.63,
+      "y_mm": 66.22,
+      "width_mm": 44,
+      "height_mm": 28,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
       "id": "obs_boss_3",
-      "x_mm": 262.15,
-      "y_mm": 23.17,
-      "width_mm": 35.44,
-      "height_mm": 43.99,
+      "x_mm": 323.31,
+      "y_mm": 121.64,
+      "width_mm": 31.09,
+      "height_mm": 28.19,
       "layers": [
         2,
         3
       ]
-    },
-    {
-      "id": "obs_extra",
-      "x_mm": 171.4,
-      "y_mm": 9.54,
-      "width_mm": 32.16,
-      "height_mm": 46.41
     }
   ],
   "input": {
     "shaft_id": "input",
-    "x_mm": 63.533,
-    "y_mm": 137.529,
+    "x_mm": 57.665,
+    "y_mm": 145.084,
     "shaft_radius_mm": 5,
     "port_layer": 0,
     "rpm": 900,
-    "direction": "CW",
-    "max_torque_nm": 7.35
+    "direction": "CCW",
+    "max_torque_nm": 13.169
   },
   "outputs": [
     {
       "shaft_id": "output_a",
-      "x_mm": 220.375,
-      "y_mm": 203.824,
+      "x_mm": 223.353,
+      "y_mm": 173.527,
       "shaft_radius_mm": 6.5,
       "port_layer": 2,
-      "target_rpm": 68.089,
-      "direction": "CCW",
+      "target_rpm": 79.008,
+      "direction": "CW",
       "rpm_tolerance_pct": 0.5,
-      "required_torque_nm": 33.18
+      "required_torque_nm": 23.03
     },
     {
       "shaft_id": "output_b",
-      "x_mm": 217.391,
-      "y_mm": 151.846,
+      "x_mm": 210.637,
+      "y_mm": 85.561,
       "shaft_radius_mm": 6,
       "port_layer": 3,
-      "target_rpm": 126.759,
+      "target_rpm": 168.006,
+      "direction": "CW",
+      "rpm_tolerance_pct": 0.5,
+      "required_torque_nm": 26.9
+    },
+    {
+      "shaft_id": "output_c",
+      "x_mm": 146.708,
+      "y_mm": 148.388,
+      "shaft_radius_mm": 5,
+      "port_layer": 3,
+      "target_rpm": 554.211,
       "direction": "CCW",
       "rpm_tolerance_pct": 0.5,
-      "required_torque_nm": 21.47
+      "required_torque_nm": 4.76
     }
   ],
   "material": {
@@ -90,14 +105,14 @@
     "min_clearance_mm": 1,
     "mesh_efficiency": 0.98,
     "min_safety_factor": 1.5,
-    "max_mass_grams": 5015.43,
-    "max_gears": 14
+    "max_mass_grams": 4867.57,
+    "max_gears": 16
   },
   "reference_baseline": {
-    "total_mass_grams": 3134.65,
-    "gear_count": 10,
-    "shaft_count": 6,
-    "min_safety_factor": 3.18,
-    "input_torque_nm": 5.88
+    "total_mass_grams": 3042.23,
+    "gear_count": 12,
+    "shaft_count": 7,
+    "min_safety_factor": 2.48,
+    "input_torque_nm": 10.535
   }
 }

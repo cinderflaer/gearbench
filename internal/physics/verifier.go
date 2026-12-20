@@ -77,7 +77,18 @@ func computeScore(spec schema.TaskSpec, ga *geometryAnalysis, ka *kinematicsAnal
 	// 1. Geometry score (0..25): fraction of gears and shafts free of geometric/schema violations.
 	totalEntities := len(ga.sortedGearIDs) + len(ga.sortedShaftIDs)
 	if totalEntities > 0 && !ga.schemaFatal {
-		cleanEntities := totalEntities - len(ga.violatingGears) - len(ga.violatingShafts)
+		badCount := 0
+		for _, gid := range ga.sortedGearIDs {
+			if ga.violatingGears[gid] {
+				badCount++
+			}
+		}
+		for _, sid := range ga.sortedShaftIDs {
+			if ga.violatingShafts[sid] {
+				badCount++
+			}
+		}
+		cleanEntities := totalEntities - badCount
 		if cleanEntities < 0 {
 			cleanEntities = 0
 		}

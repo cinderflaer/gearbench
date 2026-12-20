@@ -253,6 +253,7 @@ func RenderSVG(spec schema.TaskSpec, design schema.Design, res schema.EvalResult
 	writeRow("GEOMETRY", fmt.Sprintf("%.1f / 25", res.Score.GeometryScore), "#E2E8F0")
 	writeRow("KINEMATICS", fmt.Sprintf("%.1f / 25", res.Score.KinematicsScore), "#E2E8F0")
 	writeRow("STRESS", fmt.Sprintf("%.1f / 20", res.Score.StressScore), "#E2E8F0")
+	writeRow("FEASIBILITY", fmt.Sprintf("%.0f / 15", res.Score.FeasibilityBonus), statusColor)
 	writeRow("EFFICIENCY", fmt.Sprintf("%.1f / 15", res.Score.EfficiencyScore), "#E2E8F0")
 	py += 6
 	writeRow("TOTAL MASS", fmt.Sprintf("%.1f g (ref %.1f)", res.TotalMassGrams, spec.Baseline.TotalMassGrams), "#E2E8F0")
@@ -288,8 +289,9 @@ func RenderSVG(spec schema.TaskSpec, design schema.Design, res schema.EvalResult
 		if len(d.Entities) > 0 {
 			line += " [" + strings.Join(d.Entities, ",") + "]"
 		}
-		if len(line) > 38 {
-			line = line[:35] + "..."
+		runes := []rune(line)
+		if len(runes) > 38 {
+			line = string(runes[:35]) + "..."
 		}
 		appendf(&b, `<text x="%.1f" y="%.1f" fill="%s" font-family="monospace" font-size="9">%s</text>`+"\n", px+12, py, dc, html.EscapeString(line))
 		py += 14

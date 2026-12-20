@@ -16,6 +16,7 @@ import (
 
 	"github.com/cinderflaer/gearbench/internal/eval"
 	"github.com/cinderflaer/gearbench/internal/generator"
+	"github.com/cinderflaer/gearbench/internal/harbor"
 	"github.com/cinderflaer/gearbench/internal/physics"
 	"github.com/cinderflaer/gearbench/internal/render"
 	"github.com/cinderflaer/gearbench/internal/schema"
@@ -66,6 +67,8 @@ func run(args []string, stdout, stderr io.Writer) error {
 		return cmdEval(args[1:], stdout)
 	case "prompt":
 		return cmdPrompt(args[1:], stdout)
+	case "harbor":
+		return cmdHarbor(args[1:], stdout)
 	case "-h", "--help", "help":
 		return printUsage(stdout)
 	default:
@@ -85,7 +88,8 @@ Usage:
   gearbench verify    --spec <spec.json> --design <design.json> [--svg <out.svg>] [--json]
   gearbench baseline  --base-seed <int> --per-tier <N>
   gearbench eval      --suite-dir <dir> --base-url <url> --model <name> [--max-turns 1] [--out report.json] [--svg-dir dir]
-  gearbench prompt    --spec <spec.json>`)
+  gearbench prompt    --spec <spec.json>
+  gearbench harbor    --base-seed <int> --per-tier <N> --out-dir <dir> [--mode single-shot|agent] [--include-oracle]`)
 }
 
 func cmdGenerate(args []string, stdout io.Writer) error {
@@ -476,6 +480,34 @@ func cmdPrompt(args []string, stdout io.Writer) error {
 		return werr
 	}
 	return outln(stdout, userPrompt)
+}
+
+func cmdHarbor(args []string, stdout io.Writer) error {
+	fs := flag.NewFlagSet("harbor", flag.ContinueOnError)
+	baseSeed := fs.Int64("base-seed", 2026, "base deterministic seed")
+	perTier := fs.Int("per-tier", 1, "tasks per difficulty tier (total 5 * per-tier)")
+	outDir := fs.String("out-dir", "harbor_tasks", "output directory for Harbor task bundle")
+	mode := fs.String("mode", harbor.ModeSingleShot, "Harbor container mode (single-shot|agent)")
+	dockerImage := fs.String("docker-image", "", "override base Docker image for task Dockerfiles")
+	includeOracle := fs.Bool("include-oracle", true, "write verified reference solution/solve.sh oracle scripts")
+	if err := fs.Parse(args); err != nil {
+		return fmt.Errorf("parse flags: %w", err)
+	}
+
+	summary, err := harbor.ExportSuite(harbor.Options{
+		BaseSeed:      *baseSeed,
+		PerTier:       *perTier,
+		OutDir:        *outDir,
+		Mode:          *mode,
+		DockerImage:   *dockerImage,
+		IncludeOracle: *includeOracle,
+	})
+	if err != nil {
+		return fmt.Errorf("export harbor suite: %w", err)
+	}
+
+	return outf(stdout, "Exported %d Harbor tasks (5 tiers x %d, mode=%s, oracle=%v) to %s\n",
+		summary.TotalTasks, summary.PerTier, summary.Mode, summary.IncludeOracle, summary.OutDir)
 }
 
 func readJSON(path string, dst any) error {

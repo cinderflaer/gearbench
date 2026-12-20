@@ -1,0 +1,59 @@
+{
+  "benchmark": "GearBench",
+  "version": "1.0.0",
+  "format": "harbor-1.0",
+  "base_seed": 2026,
+  "per_tier": 1,
+  "mode": "single-shot",
+  "docker_image": "debian:bookworm-slim",
+  "include_oracle": true,
+  "total_tasks": 5,
+  "out_dir": "harbor_tasks",
+  "tasks": [
+    {
+      "id": "gb-t1-012026",
+      "tier": 1,
+      "tier_name": "single-stage",
+      "difficulty": "easy",
+      "seed": 12026,
+      "path": "gb-t1-012026",
+      "has_oracle": true
+    },
+    {
+      "id": "gb-t2-022026",
+      "tier": 2,
+      "tier_name": "obstacle-routing",
+      "difficulty": "medium",
+      "seed": 22026,
+      "path": "gb-t2-022026",
+      "has_oracle": true
+    },
+    {
+      "id": "gb-t3-032026",
+      "tier": 3,
+      "tier_name": "compound-reduction",
+      "difficulty": "medium",
+      "seed": 32026,
+      "path": "gb-t3-032026",
+      "has_oracle": true
+    },
+    {
+      "id": "gb-t4-042026",
+      "tier": 4,
+      "tier_name": "branched-multi-output",
+      "difficulty": "hard",
+      "seed": 42026,
+      "path": "gb-t4-042026",
+      "has_oracle": true
+    },
+    {
+      "id": "gb-t5-052026",
+      "tier": 5,
+      "tier_name": "tight-industrial",
+      "difficulty": "hard",
+      "seed": 52026,
+      "path": "gb-t5-052026",
+      "has_oracle": true
+    }
+  ]
+}

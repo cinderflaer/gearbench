@@ -1,0 +1,61 @@
+# GearBench Syubil static contract & verification configuration.
+
+[check]
+profile = "balanced"
+fail_on = "error"
+max_workers = 0
+timeout_ms = 30000
+cache_dir = ".syubil-cache"
+include_tests = false
+exclude = [
+  "vendor/**",
+  "datasets/**",
+]
+
+[arch]
+check_cycles = true
+forbid_replace = true
+
+[test]
+race = true
+repeat = 1
+proptest = true
+fail_fast_static = true
+
+[lineguard]
+max_lines = 1000
+
+[rules]
+SYUBIL001 = { enabled = true, severity = "error" }
+SYUBIL002 = { enabled = true, severity = "error" }
+SYUBIL003 = { enabled = true, severity = "error" }
+SYUBIL004 = { enabled = true, severity = "error" }
+SYUBIL005 = { enabled = true, severity = "error" }
+SYUBIL006 = { enabled = true, severity = "error" }
+SYUBIL007 = { enabled = true, severity = "error" }
+SYUBIL008 = { enabled = true, severity = "error" }
+SYUBIL009 = { enabled = true, severity = "error" }
+SYUBIL010 = { enabled = true, severity = "error" }
+SYUBIL011 = { enabled = true, severity = "warning" }
+SYUBIL012 = { enabled = true, severity = "error" }
+SYUBIL013 = { enabled = true, severity = "error" }
+SYUBIL014 = { enabled = true, severity = "error" }
+SYUBIL015 = { enabled = true, severity = "error" }
+SYUBIL016 = { enabled = true, severity = "error" }
+SYUBIL017 = { enabled = true, severity = "error" }
+SYUBIL018 = { enabled = true, severity = "error" }
+SYUBIL019 = { enabled = true, severity = "error" }
+SYUBIL020 = { enabled = true, severity = "error" }
+SYUBIL021 = { enabled = true, severity = "warning" }
+SYUBIL022 = { enabled = true, severity = "error" }
+SYUBIL023 = { enabled = true, severity = "warning" }
+SYUBIL024 = { enabled = true, severity = "error" }
+SYUBIL025 = { enabled = true, severity = "error" }
+SYUBIL027 = { enabled = true, severity = "error" }
+SYUBIL028 = { enabled = true, severity = "error" }
+SYUBIL029 = { enabled = true, severity = "error" }
+SYUBIL030 = { enabled = true, severity = "error" }
+SYUBIL031 = { enabled = true, severity = "error" }
+SYUBIL033 = { enabled = true, severity = "error" }
+SYUBIL034 = { enabled = true, severity = "error" }
+SYUBIL035 = { enabled = true, severity = "error" }

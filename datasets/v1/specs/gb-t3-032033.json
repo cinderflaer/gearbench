@@ -1,0 +1,79 @@
+{
+  "id": "gb-t3-032033",
+  "version": "1.0.0",
+  "seed": 32033,
+  "tier": 3,
+  "tier_name": "compound-reduction",
+  "description": "Tier 3 (Compound 2.5D Reduction): Synthesize a multi-layer compound gear train achieving high speed reduction and surviving high-torque Lewis tooth bending stress on the output stage.",
+  "chassis": {
+    "width_mm": 300,
+    "height_mm": 210,
+    "num_layers": 3,
+    "layer_thickness_mm": 14,
+    "wall_clearance_mm": 5
+  },
+  "obstacles": [
+    {
+      "id": "obs_frame_1",
+      "x_mm": 11.34,
+      "y_mm": 160.81,
+      "width_mm": 44.38,
+      "height_mm": 40.95
+    }
+  ],
+  "input": {
+    "shaft_id": "input",
+    "x_mm": 69.413,
+    "y_mm": 84.283,
+    "shaft_radius_mm": 5,
+    "port_layer": 0,
+    "rpm": 1800,
+    "direction": "CCW",
+    "max_torque_nm": 3.79
+  },
+  "outputs": [
+    {
+      "shaft_id": "output_a",
+      "x_mm": 191.798,
+      "y_mm": 128.457,
+      "shaft_radius_mm": 6,
+      "port_layer": 1,
+      "target_rpm": 245.835,
+      "direction": "CCW",
+      "rpm_tolerance_pct": 1,
+      "required_torque_nm": 20.5
+    }
+  ],
+  "material": {
+    "name": "AISI-4140-Alloy-Steel",
+    "density_g_per_mm3": 0.00785,
+    "allowable_bending_mpa": 250
+  },
+  "constraints": {
+    "allowed_modules_mm": [
+      1,
+      1.5,
+      2,
+      2.5,
+      3
+    ],
+    "min_teeth": 12,
+    "max_teeth": 120,
+    "min_face_width_mm": 4,
+    "max_face_width_mm": 15,
+    "min_shaft_radius_mm": 3,
+    "max_shaft_radius_mm": 12,
+    "min_hub_wall_mm": 2,
+    "mesh_tolerance_mm": 0.05,
+    "min_clearance_mm": 1,
+    "mesh_efficiency": 0.98,
+    "min_safety_factor": 1.5
+  },
+  "reference_baseline": {
+    "total_mass_grams": 1455.67,
+    "gear_count": 4,
+    "shaft_count": 3,
+    "min_safety_factor": 3.2,
+    "input_torque_nm": 2.915
+  }
+}

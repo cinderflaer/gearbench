@@ -1,0 +1,103 @@
+{
+  "id": "gb-t5-052031",
+  "version": "1.0.0",
+  "seed": 52031,
+  "tier": 5,
+  "tier_name": "tight-industrial",
+  "description": "Tier 5 (Tight Industrial): Multi-output 4-layer gearbox with layer-specific keep-out obstacles, 0.5% RPM precision, high-torque Lewis stress constraints, and strict mass \u0026 gear-count budgets.",
+  "chassis": {
+    "width_mm": 390,
+    "height_mm": 280,
+    "num_layers": 4,
+    "layer_thickness_mm": 14,
+    "wall_clearance_mm": 5
+  },
+  "obstacles": [
+    {
+      "id": "obs_boss_3",
+      "x_mm": 255.7,
+      "y_mm": 5.13,
+      "width_mm": 49.77,
+      "height_mm": 43.66,
+      "layers": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "obs_extra",
+      "x_mm": 282.34,
+      "y_mm": 95.24,
+      "width_mm": 47.13,
+      "height_mm": 24.77
+    }
+  ],
+  "input": {
+    "shaft_id": "input",
+    "x_mm": 62.734,
+    "y_mm": 152.736,
+    "shaft_radius_mm": 5,
+    "port_layer": 0,
+    "rpm": 1200,
+    "direction": "CW",
+    "max_torque_nm": 10.395
+  },
+  "outputs": [
+    {
+      "shaft_id": "output_a",
+      "x_mm": 221.949,
+      "y_mm": 195.631,
+      "shaft_radius_mm": 6.5,
+      "port_layer": 2,
+      "target_rpm": 127.5,
+      "direction": "CCW",
+      "rpm_tolerance_pct": 0.5,
+      "required_torque_nm": 33.17
+    },
+    {
+      "shaft_id": "output_b",
+      "x_mm": 193.093,
+      "y_mm": 133.102,
+      "shaft_radius_mm": 6,
+      "port_layer": 3,
+      "target_rpm": 236.406,
+      "direction": "CCW",
+      "rpm_tolerance_pct": 0.5,
+      "required_torque_nm": 21.84
+    }
+  ],
+  "material": {
+    "name": "AISI-4140-Alloy-Steel",
+    "density_g_per_mm3": 0.00785,
+    "allowable_bending_mpa": 250
+  },
+  "constraints": {
+    "allowed_modules_mm": [
+      1,
+      1.5,
+      2,
+      2.5,
+      3
+    ],
+    "min_teeth": 12,
+    "max_teeth": 120,
+    "min_face_width_mm": 4,
+    "max_face_width_mm": 15,
+    "min_shaft_radius_mm": 3,
+    "max_shaft_radius_mm": 12,
+    "min_hub_wall_mm": 2,
+    "mesh_tolerance_mm": 0.05,
+    "min_clearance_mm": 1,
+    "mesh_efficiency": 0.98,
+    "min_safety_factor": 1.5,
+    "max_mass_grams": 4498.35,
+    "max_gears": 14
+  },
+  "reference_baseline": {
+    "total_mass_grams": 2811.47,
+    "gear_count": 10,
+    "shaft_count": 6,
+    "min_safety_factor": 2.75,
+    "input_torque_nm": 8.316
+  }
+}

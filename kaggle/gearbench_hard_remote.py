@@ -6,8 +6,6 @@ Run against frontier models via:
   kaggle b t run gearbench-hard -m gemini-4-neon -m claude-opus-5-5-default -m gpt-6.3-astra -m grok-4.7 --wait
 """
 
-from __future__ import annotations
-
 from collections import Counter
 import kaggle_benchmarks as kbench
 

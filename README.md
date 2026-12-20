@@ -95,6 +95,30 @@ OPENAI_API_KEY=... go run ./cmd/gearbench eval \
   --max-turns 5 \
   --out report.json \
   --svg-dir rendered_svgs/
+
+# Export a Harbor-compatible benchmark bundle (with oracle solve.sh scripts)
+go run ./cmd/gearbench harbor --base-seed 2026 --per-tier 1 --out-dir harbor_tasks --include-oracle
+```
+
+---
+
+## Harbor Format & Kaggle Benchmarks
+
+GearBench ships a first-class [Harbor](https://harborframework.com/) benchmark exporter (`internal/harbor` / `gearbench harbor`) so every procedural task runs directly in Harbor and Kaggle Benchmarks evaluation harnesses.
+
+A pre-generated 5-task sample bundle (1 task per tier, `seed=2026`) is committed under [`harbor_tasks/`](harbor_tasks/) with `dataset.json`, `Dockerfile.base`, per-task `task.toml`, `instruction.md`, `environment/`, immutable `tests/spec.json` + `tests/test.sh` (emitting `reward.txt` and granular `reward.json`), and verified `solution/solve.sh` oracles:
+
+```bash
+# Validate the committed 5-task Harbor bundle with the reference oracle
+harbor run -p harbor_tasks -a oracle
+
+# Export a custom Harbor suite (single-shot or agentic mode)
+go run ./cmd/gearbench harbor \
+  --base-seed 2026 \
+  --per-tier 10 \
+  --mode agent \
+  --out-dir harbor_suite \
+  --include-oracle
 ```
 
 ---
@@ -107,6 +131,7 @@ OPENAI_API_KEY=... go run ./cmd/gearbench eval \
 - `internal/render`: Dark CAD SVG blueprint visualizer (color-coded layers, pitch/tip/root circles, tooth ticks, mesh contact dots, red collision/stress highlights, telemetry sidebar).
 - `internal/solver`: Calibration baselines (`naive-inline`, `direct-pair-search`).
 - `internal/eval`: Prompt builder, structured diagnostic feedback generator, JSON extractor, OpenAI-compatible HTTP client, multi-turn runner, and suite aggregator.
-- `cmd/gearbench`: Standalone CLI (`generate`, `suite`, `verify`, `baseline`, `eval`, `prompt`).
+- `internal/harbor`: Harbor benchmark format exporter (`task.toml`, `instruction.md`, `environment/`, `tests/`, `solution/solve.sh`, `dataset.json`, `Dockerfile.base`).
+- `cmd/gearbench`: Standalone CLI (`generate`, `suite`, `verify`, `baseline`, `eval`, `prompt`, `harbor`).
 
 See [BENCHMARK_SPEC.md](BENCHMARK_SPEC.md) for the formal mathematical specification of every constraint, equation, and diagnostic code.
